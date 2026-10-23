@@ -1,0 +1,22 @@
+{
+  "status": "passed",
+  "arch": "x86_64",
+  "scope": "reject untrusted IP-SAN TLS endpoint; accept same endpoint only after explicit SSL_CERT_FILE trust",
+  "certificate_sha256": "bfd66a3836abda9f470eeaa5c4e79b1529f7ed97b0f5a738f5758dc8c6a2591a",
+  "leaf_certificate_sha256": "df7869c2d56dfc20b5a3562b3cafad9489883645ff1acfa3ab5d287feac0116d",
+  "archive_sha256": "43b46d4bbf9186ab80c17d0f3c23793d14fc7ae77d26b67dce06a3e7baf950f8",
+  "patch_sha256": "ee616de896e92a0760cd388df4b6bfd9654b51b47467ea9e4d28250418dfa00d",
+  "log_sha256": "dbc7b67a4842d8ed69ae63c8ba2a6bf01c710ecb749ff275b76e4da435371c6d",
+  "tested_at": "2026-10-23T15:53:45.222569+00:00",
+  "qemu": {
+    "pid": 31855,
+    "port": 5593,
+    "server": 18791,
+    "hdc": "/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/toolchains/hdc",
+    "archive_sha256": "a1173c39b4bd9ae3e46de176867b501af51eff605466811b86d8370caeccd7ca",
+    "profile": "posix",
+    "qmp": "/Volumes/PSSD/rust-patch-work/qemu/x86_64/qmp.sock",
+    "memory_mib": 3072,
+    "power_policy": "powermgr stopped during headless Rust tests"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "status": "passed",
+  "upstream": {
+    "repository": "https://github.com/rust-lang/rustup.git",
+    "version": "1.29.2",
+    "tag": "1.29.2",
+    "commit": "d8c92c6765f85625b20482e165066bf1e98e7297",
+    "checked_at": "2026-10-23"
+  },
+  "patch_sha256": "ee616de896e92a0760cd388df4b6bfd9654b51b47467ea9e4d28250418dfa00d",
+  "targets": [
+    {
+      "arch": "arm64",
+      "status": "passed",
+      "binary_sha256": "8b7452e81b6608e6d2ebbb5acf8cda99a18820563b6aa9180ef57c220f7d7cae",
+      "archive_sha256": "964a8b16876531a8350a18692d3f85e90d4ddfa2102d33dfeec0a4e0f629ca81"
+    },
+    {
+      "arch": "armv7a",
+      "status": "passed",
+      "binary_sha256": "2757a7169be07b2f00c458647b98d678c9e159d48d423b0aaeef85bf15dda41a",
+      "archive_sha256": "c82df625e4e2b3748cb7e5dcc3f18d54f734cd048fe93357e3f74bba3c666763"
+    },
+    {
+      "arch": "x86_64",
+      "status": "passed",
+      "binary_sha256": "db8c4a548ef1d859c920025dd1078000b211ee02066c823882dd47c82edddfea",
+      "archive_sha256": "43b46d4bbf9186ab80c17d0f3c23793d14fc7ae77d26b67dce06a3e7baf950f8"
+    }
+  ],
+  "native_tests_required": true
+}

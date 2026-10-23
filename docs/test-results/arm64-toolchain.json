@@ -1,0 +1,23 @@
+{
+  "status": "passed",
+  "arch": "arm64",
+  "scope": "real native Rust dist install, default/proxies, transactional component signing failure, component add/remove, all OHOS std targets, versioned/custom toolchains, override, native Cargo/proc-macro/build-script/rustdoc/fmt/Clippy/analyzer, update, isolated self-uninstall",
+  "archive_sha256": "964a8b16876531a8350a18692d3f85e90d4ddfa2102d33dfeec0a4e0f629ca81",
+  "patch_sha256": "ee616de896e92a0760cd388df4b6bfd9654b51b47467ea9e4d28250418dfa00d",
+  "mirror_info_sha256": "63555ce7550e3ca6dcb7e54123bdea42cf2148771b0237f2ad53635460b6a28d",
+  "analyzer_project": true,
+  "qemu": {
+    "pid": 10549,
+    "port": 5591,
+    "server": 18791,
+    "hdc": "/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/toolchains/hdc",
+    "archive_sha256": "86c1d6ce17ea42b8732d2aa64a3081da7e704e084ba0c70923b72cc8a4cdfbd9",
+    "profile": "stock",
+    "qmp": "/Volumes/PSSD/rust-patch-work/qemu/arm64/qmp.sock",
+    "memory_mib": 6144,
+    "server_pid": 10550,
+    "power_policy": "powermgr stopped during headless Rust tests"
+  },
+  "log_sha256": "440c5a2afdf7299711791620d000cf78337e3d6c07e03a8fab1b613ce5a02b32",
+  "tested_at": "2026-10-23T15:54:24.888651+00:00"
+}

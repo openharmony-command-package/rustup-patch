@@ -1,0 +1,24 @@
+{
+  "status": "passed",
+  "scope": "native rustup install, host detection, proxies, settings, completions, missing-toolchain error, official HTTPS self-update check",
+  "arch": "armv7a",
+  "triple": "armv7-unknown-linux-ohos",
+  "archive_sha256": "c82df625e4e2b3748cb7e5dcc3f18d54f734cd048fe93357e3f74bba3c666763",
+  "binary_sha256": "2757a7169be07b2f00c458647b98d678c9e159d48d423b0aaeef85bf15dda41a",
+  "patch_sha256": "ee616de896e92a0760cd388df4b6bfd9654b51b47467ea9e4d28250418dfa00d",
+  "signer_sha256": "f7a562aa8f3b40840fdcd777e60fd3d19d3a12320e7ba55316faa390a23741a0",
+  "qemu": {
+    "pid": 31865,
+    "port": 5592,
+    "server": 18791,
+    "hdc": "/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/toolchains/hdc",
+    "archive_sha256": "98dda34c8120948605d36d3f2d546086a2c8e2370e24aa8f06f95d6eaac3ce25",
+    "profile": "posix",
+    "qmp": "/Volumes/PSSD/rust-patch-work/qemu/armv7a/qmp.sock",
+    "memory_mib": 3072,
+    "power_policy": "powermgr stopped during headless Rust tests"
+  },
+  "log_sha256": "784b4ce2b06ac8794168070d507762a8f15f3c60899de41c0d0262ec20c98f2c",
+  "tested_at": "2026-10-23T15:53:29.207280+00:00",
+  "https_proxy": "http://10.0.2.2:18892"
+}

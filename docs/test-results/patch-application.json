@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "upstream": {
+    "repository": "https://github.com/rust-lang/rustup.git",
+    "version": "1.29.2",
+    "tag": "1.29.2",
+    "commit": "d8c92c6765f85625b20482e165066bf1e98e7297",
+    "checked_at": "2026-10-23"
+  },
+  "patch_sha256": "ee616de896e92a0760cd388df4b6bfd9654b51b47467ea9e4d28250418dfa00d",
+  "scope": "clean detached upstream checkout, git apply --check, exact applied diff"
+}

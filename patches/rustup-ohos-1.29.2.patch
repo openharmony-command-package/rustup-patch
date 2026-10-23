@@ -1,0 +1,310 @@
+diff --git a/rustup-init.sh b/rustup-init.sh
+index fbfdca9..0458414 100755
+--- a/rustup-init.sh
++++ b/rustup-init.sh
+@@ -173,6 +173,11 @@ main() {
+     ensure mkdir -p "$_dir"
+     ensure downloader "$_url" "$_file" "$_arch"
+     ensure chmod u+x "$_file"
++    case "$_arch" in
++        *-linux-ohos)
++            ensure "${BINARY_SIGN_TOOL:-binary-sign-tool}" sign -inFile "$_file" -outFile "$_file" -selfSign 1
++            ;;
++    esac
+     if [ ! -x "$_file" ]; then
+         err "Cannot execute $_file (likely because of mounting /tmp as noexec)."
+         err "Please copy the file to a location where you can execute binaries and run ./rustup-init${_ext}."
+@@ -357,6 +362,9 @@ get_architecture() {
+         if ldd --version 2>&1 | grep -q 'musl'; then
+             _clibtype="musl"
+         fi
++        if [ -f /system/etc/param/ohos.para ] || [ -f /etc/param/ohos.para ]; then
++            _clibtype="ohos"
++        fi
+     fi
+ 
+     if [ "$_ostype" = Darwin ]; then
+@@ -482,7 +490,7 @@ get_architecture() {
+             _cputype=armv7
+             if [ "$_ostype" = "linux-android" ]; then
+                 _ostype=linux-androideabi
+-            else
++            elif [ "$_ostype" != "unknown-linux-ohos" ]; then
+                 _ostype="${_ostype}eabihf"
+             fi
+             ;;
+diff --git a/src/cli/self_update.rs b/src/cli/self_update.rs
+index 88bc516..0066e80 100644
+--- a/src/cli/self_update.rs
++++ b/src/cli/self_update.rs
+@@ -781,6 +781,7 @@ fn install_bins(process: &Process) -> Result<()> {
+     }
+     utils::copy_file_symlink_to_source(&this_exe_path, &rustup_path)?;
+     utils::make_executable(&rustup_path)?;
++    utils::sign_ohos(&rustup_path)?;
+     install_proxies(process)
+ }
+ 
+@@ -1221,6 +1222,8 @@ pub(crate) async fn prepare_update(dl_cfg: &DownloadCfg<'_>) -> Result<Option<Pa
+     // Mark as executable
+     utils::make_executable(&setup_path)?;
+ 
++    utils::sign_ohos(&setup_path)?;
++
+     Ok(Some(setup_path))
+ }
+ 
+diff --git a/src/cli/self_update/unix.rs b/src/cli/self_update/unix.rs
+index b099534..6c11251 100644
+--- a/src/cli/self_update/unix.rs
++++ b/src/cli/self_update/unix.rs
+@@ -24,6 +24,9 @@ pub(crate) fn do_anti_sudo_check(no_prompt: bool, process: &Process) -> Result<u
+         }
+ 
+         match (utils::home_dir_from_passwd(), process.var_os("HOME")) {
++            (Some(pw), _) if cfg!(target_env = "ohos") && pw.as_os_str().is_empty() => {
++                return fallback();
++            }
+             (Some(pw), Some(eh)) if eh != pw => return (true, PathBuf::from(eh), pw),
+             (None, _) => warn!("getpwuid_r: couldn't get user data"),
+             _ => {}
+diff --git a/src/dist/component/transaction.rs b/src/dist/component/transaction.rs
+index c1cafa3..a3bf62a 100644
+--- a/src/dist/component/transaction.rs
++++ b/src/dist/component/transaction.rs
+@@ -79,6 +79,7 @@ impl Transaction {
+         let abs_path = ChangedItem::dest_abs_path(&self.prefix, component, &relpath)?;
+         utils::copy_file(src, &abs_path)?;
+         self.changes.push(ChangedItem::AddedFile(relpath));
++        utils::sign_ohos(&abs_path)?;
+         Ok(())
+     }
+ 
+@@ -88,6 +89,7 @@ impl Transaction {
+         let abs_path = ChangedItem::dest_abs_path(&self.prefix, component, &relpath)?;
+         utils::copy_dir(src, &abs_path)?;
+         self.changes.push(ChangedItem::AddedDir(relpath));
++        utils::sign_ohos(&abs_path)?;
+         Ok(())
+     }
+ 
+@@ -182,6 +184,7 @@ impl Transaction {
+         let abs_path = ChangedItem::dest_abs_path(&self.prefix, component, &relpath)?;
+         utils::rename("component", src, &abs_path, self.permit_copy_rename)?;
+         self.changes.push(ChangedItem::AddedFile(relpath));
++        utils::sign_ohos(&abs_path)?;
+         Ok(())
+     }
+ 
+@@ -191,6 +194,7 @@ impl Transaction {
+         let abs_path = ChangedItem::dest_abs_path(&self.prefix, component, &relpath)?;
+         utils::rename("component", src, &abs_path, self.permit_copy_rename)?;
+         self.changes.push(ChangedItem::AddedDir(relpath));
++        utils::sign_ohos(&abs_path)?;
+         Ok(())
+     }
+ 
+diff --git a/src/dist/mod.rs b/src/dist/mod.rs
+index 090941c..b0a32f6 100644
+--- a/src/dist/mod.rs
++++ b/src/dist/mod.rs
+@@ -573,7 +573,12 @@ impl TargetTuple {
+             Some(TargetTuple(msvc_tuple))
+         }
+ 
+-        #[cfg(not(windows))]
++        #[cfg(all(not(windows), target_env = "ohos"))]
++        fn inner() -> Option<TargetTuple> {
++            Some(TargetTuple::from_build())
++        }
++
++        #[cfg(all(not(windows), not(target_env = "ohos")))]
+         fn inner() -> Option<TargetTuple> {
+             use std::ffi::CStr;
+             use std::mem;
+@@ -693,27 +698,27 @@ impl Deref for TargetTuple {
+ 
+ // Linux hosts don't indicate clib in uname, however binaries only
+ // run on boxes with the same clib, as expected.
+-#[cfg(all(not(windows), not(target_env = "musl")))]
++#[cfg(all(not(windows), not(any(target_env = "musl", target_env = "ohos"))))]
+ const TUPLE_X86_64_UNKNOWN_LINUX: &str = "x86_64-unknown-linux-gnu";
+ #[cfg(all(not(windows), target_env = "musl"))]
+ const TUPLE_X86_64_UNKNOWN_LINUX: &str = "x86_64-unknown-linux-musl";
+-#[cfg(all(not(windows), not(target_env = "musl")))]
++#[cfg(all(not(windows), not(any(target_env = "musl", target_env = "ohos"))))]
+ const TUPLE_AARCH64_UNKNOWN_LINUX: &str = "aarch64-unknown-linux-gnu";
+ #[cfg(all(not(windows), target_env = "musl"))]
+ const TUPLE_AARCH64_UNKNOWN_LINUX: &str = "aarch64-unknown-linux-musl";
+-#[cfg(all(not(windows), not(target_env = "musl")))]
++#[cfg(all(not(windows), not(any(target_env = "musl", target_env = "ohos"))))]
+ const TUPLE_LOONGARCH64_UNKNOWN_LINUX: &str = "loongarch64-unknown-linux-gnu";
+ #[cfg(all(not(windows), target_env = "musl"))]
+ const TUPLE_LOONGARCH64_UNKNOWN_LINUX: &str = "loongarch64-unknown-linux-musl";
+-#[cfg(all(not(windows), not(target_env = "musl")))]
++#[cfg(all(not(windows), not(any(target_env = "musl", target_env = "ohos"))))]
+ const TUPLE_POWERPC64_UNKNOWN_LINUX: &str = "powerpc64-unknown-linux-gnu";
+ #[cfg(all(not(windows), target_env = "musl"))]
+ const TUPLE_POWERPC64_UNKNOWN_LINUX: &str = "powerpc64-unknown-linux-musl";
+-#[cfg(all(not(windows), not(target_env = "musl")))]
++#[cfg(all(not(windows), not(any(target_env = "musl", target_env = "ohos"))))]
+ const TUPLE_POWERPC64LE_UNKNOWN_LINUX: &str = "powerpc64le-unknown-linux-gnu";
+ #[cfg(all(not(windows), target_env = "musl"))]
+ const TUPLE_POWERPC64LE_UNKNOWN_LINUX: &str = "powerpc64le-unknown-linux-musl";
+-#[cfg(all(not(windows), not(target_env = "musl")))]
++#[cfg(all(not(windows), not(any(target_env = "musl", target_env = "ohos"))))]
+ const TUPLE_RISCV64GC_UNKNOWN_LINUX: &str = "riscv64gc-unknown-linux-gnu";
+ #[cfg(all(not(windows), target_env = "musl"))]
+ const TUPLE_RISCV64GC_UNKNOWN_LINUX: &str = "riscv64gc-unknown-linux-musl";
+@@ -722,20 +727,20 @@ const TUPLE_RISCV64GC_UNKNOWN_LINUX: &str = "riscv64gc-unknown-linux-musl";
+ // run on boxes with the same endianness, as expected.
+ // Hence we could distinguish between the variants with compile-time cfg()
+ // attributes alone.
+-#[cfg(all(not(windows), target_endian = "big"))]
++#[cfg(all(not(windows), not(target_env = "ohos"), target_endian = "big"))]
+ static TUPLE_MIPS_UNKNOWN_LINUX_GNU: &str = "mips-unknown-linux-gnu";
+-#[cfg(all(not(windows), target_endian = "little"))]
++#[cfg(all(not(windows), not(target_env = "ohos"), target_endian = "little"))]
+ static TUPLE_MIPS_UNKNOWN_LINUX_GNU: &str = "mipsel-unknown-linux-gnu";
+ 
+-#[cfg(all(not(windows), target_endian = "big"))]
++#[cfg(all(not(windows), not(target_env = "ohos"), target_endian = "big"))]
+ static TUPLE_MIPS64_UNKNOWN_LINUX_GNUABI64: &str = "mips64-unknown-linux-gnuabi64";
+-#[cfg(all(not(windows), target_endian = "little"))]
++#[cfg(all(not(windows), not(target_env = "ohos"), target_endian = "little"))]
+ static TUPLE_MIPS64_UNKNOWN_LINUX_GNUABI64: &str = "mips64el-unknown-linux-gnuabi64";
+ 
+ /// Check if /bin/sh is a 32-bit binary. If it doesn't exist, fall back to
+ /// checking if _we_ are a 32-bit binary.
+ /// rustup-init.sh also relies on checking /bin/sh for bitness.
+-#[cfg(not(windows))]
++#[cfg(all(not(windows), not(target_env = "ohos")))]
+ fn is_32bit_userspace() -> bool {
+     use std::fs;
+     use std::io::{self, Read};
+diff --git a/src/download/mod.rs b/src/download/mod.rs
+index 31f7c83..b4c0971 100644
+--- a/src/download/mod.rs
++++ b/src/download/mod.rs
+@@ -628,7 +628,25 @@ mod reqwest_be {
+         }
+ 
+         let provider = Arc::new(aws_lc_rs::default_provider());
+-        #[cfg(not(target_os = "android"))]
++        #[cfg(target_env = "ohos")]
++        let roots = {
++            use rustls::pki_types::{CertificateDer, pem::PemObject};
++            let mut roots = RUSTUP_TRUST_ANCHORS.to_vec();
++            if std::env::var_os("SSL_CERT_FILE").is_none()
++                && std::env::var_os("SSL_CERT_DIR").is_none()
++                && let Ok(entries) = std::fs::read_dir("/etc/security/certificates")
++            {
++                for entry in entries.flatten() {
++                    if let Ok(certs) = CertificateDer::pem_file_iter(entry.path()) {
++                        roots.extend(certs.flatten());
++                    }
++                }
++            }
++            roots
++        };
++        #[cfg(target_env = "ohos")]
++        let result = Verifier::new_with_extra_roots(roots, provider.clone());
++        #[cfg(all(not(target_os = "android"), not(target_env = "ohos")))]
+         let result =
+             Verifier::new_with_extra_roots(RUSTUP_TRUST_ANCHORS.iter().cloned(), provider.clone());
+         #[cfg(target_os = "android")]
+diff --git a/src/toolchain.rs b/src/toolchain.rs
+index 57ed54a..9bfffca 100644
+--- a/src/toolchain.rs
++++ b/src/toolchain.rs
+@@ -184,6 +184,12 @@ impl<'a> Toolchain<'a> {
+ 
+     /// Apply the appropriate LD path for a command being run from a toolchain.
+     fn set_ldpath(&self, cmd: &mut Command) {
++        #[cfg(target_env = "ohos")]
++        if self.cfg.process.var_os("SSL_CERT_FILE").is_none()
++            && self.cfg.process.var_os("SSL_CERT_DIR").is_none()
++        {
++            cmd.env("SSL_CERT_DIR", "/etc/security/certificates");
++        }
+         #[cfg_attr(not(target_os = "macos"), allow(unused_mut))]
+         let mut new_path = vec![self.path.join("lib")];
+ 
+@@ -275,6 +281,9 @@ impl<'a> Toolchain<'a> {
+                 // Append to PATH (the default)
+                 _ => Some(self.path.join("bin")),
+             }
++        } else if cfg!(target_env = "ohos") {
++            path_entries.push(self.path.join("bin"));
++            None
+         } else {
+             None
+         };
+diff --git a/src/utils/mod.rs b/src/utils/mod.rs
+index 414a568..4bc6036 100644
+--- a/src/utils/mod.rs
++++ b/src/utils/mod.rs
+@@ -367,6 +367,63 @@ pub fn file_size(path: &Path) -> Result<u64> {
+         .len())
+ }
+ 
++pub(crate) fn sign_ohos(path: &Path) -> Result<()> {
++    #[cfg(target_env = "ohos")]
++    {
++        use std::io::Read;
++        use std::process::{Command, Stdio};
++
++        let metadata = fs::symlink_metadata(path)?;
++        if metadata.file_type().is_symlink() {
++            return Ok(());
++        }
++        if metadata.is_dir() {
++            for entry in fs::read_dir(path)? {
++                sign_ohos(&entry?.path())?;
++            }
++            return Ok(());
++        }
++        if !metadata.is_file() || metadata.len() < 18 {
++            return Ok(());
++        }
++        let mut header = [0u8; 18];
++        File::open(path)?.read_exact(&mut header)?;
++        if &header[..4] != b"\x7fELF" {
++            return Ok(());
++        }
++        let elf_type = if header[5] == 1 {
++            u16::from_le_bytes([header[16], header[17]])
++        } else {
++            u16::from_be_bytes([header[16], header[17]])
++        };
++        if !matches!(elf_type, 2 | 3) {
++            return Ok(());
++        }
++        let signer = env::var_os("BINARY_SIGN_TOOL").unwrap_or_else(|| "binary-sign-tool".into());
++        let result = Command::new(signer)
++            .arg("sign")
++            .arg("-inFile")
++            .arg(path)
++            .arg("-outFile")
++            .arg(path)
++            .args(["-selfSign", "1"])
++            .stdin(Stdio::null())
++            .output()
++            .with_context(|| format!("could not sign OHOS binary '{}'", path.display()))?;
++        if !result.status.success() {
++            return Err(anyhow!(
++                "OHOS signing failed for '{}': {}{}",
++                path.display(),
++                String::from_utf8_lossy(&result.stdout),
++                String::from_utf8_lossy(&result.stderr)
++            ));
++        }
++    }
++    #[cfg(not(target_env = "ohos"))]
++    let _ = path;
++    Ok(())
++}
++
+ pub(crate) fn make_executable(path: &Path) -> Result<()> {
+     #[allow(clippy::unnecessary_wraps)]
+     #[cfg(windows)]

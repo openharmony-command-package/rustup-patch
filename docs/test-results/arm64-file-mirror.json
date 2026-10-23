@@ -1,0 +1,23 @@
+{
+  "status": "passed",
+  "arch": "arm64",
+  "scope": "native configure-mirror.sh, file:// minimal installer with default stable, no network proxy, native compile/run, isolated self-uninstall",
+  "archive_sha256": "964a8b16876531a8350a18692d3f85e90d4ddfa2102d33dfeec0a4e0f629ca81",
+  "patch_sha256": "ee616de896e92a0760cd388df4b6bfd9654b51b47467ea9e4d28250418dfa00d",
+  "mirror_info_sha256": "63555ce7550e3ca6dcb7e54123bdea42cf2148771b0237f2ad53635460b6a28d",
+  "fixture_sha256": "5b5ab8f73ce8fcd4d5a18a2ad82fb086607da850897ac2ec17af7ecf030c493b",
+  "log_sha256": "b15e601e6eb075d7bd6f4d3f0334bc1a5aaac81fffc3e0f9a5dfd35b6d44b574",
+  "qemu": {
+    "pid": 10549,
+    "port": 5591,
+    "server": 18791,
+    "hdc": "/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/toolchains/hdc",
+    "archive_sha256": "86c1d6ce17ea42b8732d2aa64a3081da7e704e084ba0c70923b72cc8a4cdfbd9",
+    "profile": "stock",
+    "qmp": "/Volumes/PSSD/rust-patch-work/qemu/arm64/qmp.sock",
+    "memory_mib": 6144,
+    "server_pid": 10550,
+    "power_policy": "powermgr stopped during headless Rust tests"
+  },
+  "tested_at": "2026-10-23T15:54:33.503692+00:00"
+}

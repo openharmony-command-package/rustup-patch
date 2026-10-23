@@ -1,0 +1,13 @@
+db8c4a548ef1d859c920025dd1078000b211ee02066c823882dd47c82edddfea  update-fixture/archive/1.29.2+ohos-fixture/x86_64-unknown-linux-ohos/rustup-init
+/data/local/tmp/rustup-patch/cargo-home/bin/rustup: OK
+SIGN_FAILURE_PRESERVED_CURRENT_INSTALL
+info: checking for self-update (current version: 1.29.2)
+info: downloading self-update (new version: 1.29.2+ohos-fixture)
+  rustup updated - 1.29.2 (from 1.29.2)
+
+rustup 1.29.2 (d8c92c676 2026-10-21) dirty 8 modifications
+info: This is the version for the rustup toolchain manager, not the rustc compiler.
+info: no `rustc` is currently active
+before.inode after.inode differ: char 4, line 1
+244daf9f4ea2208a3a4b9348a4ce8282ac4e06f2e3ac23ffc6f41fb735809e93  /data/local/tmp/rustup-patch/cargo-home/bin/rustup
+SELF_UPDATE_REPLACEMENT_OK

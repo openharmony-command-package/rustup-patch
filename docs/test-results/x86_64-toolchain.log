@@ -1,0 +1,181 @@
+10-23 23:54:45.936 INFO  - add codesign section success
+10-23 23:54:47.886 INFO  - write code sign data success
+10-23 23:54:47.901 INFO  - sign success
+info: profile set to minimal
+info: default host tuple is x86_64-unknown-linux-ohos
+info: skipping toolchain installation
+
+
+Rust is installed now. Great!
+
+To get started you need Cargo's bin directory 
+(/data/local/tmp/rustup-patch/interoperability/cargo-home/bin) in your PATH
+environment variable. This has not been done automatically.
+
+To configure your current shell, you need to source
+the corresponding env file under 
+/data/local/tmp/rustup-patch/interoperability/cargo-home.
+
+Consider running the right command for your shell (note the leading DOT):
+. "/data/local/tmp/rustup-patch/interoperability/cargo-home/env" # For 
+sh/ash/dash/pdksh
+cargo:rerun-if-env-changed=CC_x86_64-unknown-linux-ohos
+CC_x86_64-unknown-linux-ohos = None
+cargo:rerun-if-env-changed=CC_x86_64_unknown_linux_ohos
+CC_x86_64_unknown_linux_ohos = None
+cargo:rerun-if-env-changed=HOST_CC
+HOST_CC = None
+cargo:rerun-if-env-changed=CC
+CC = None
+cargo:rerun-if-env-changed=CC_ENABLE_DEBUG_OUTPUT
+cargo:warning=Compiler family detection failed due to error: ToolNotFound: failed to find tool "cc": No such file or directory (os error 2)
+cargo:rerun-if-env-changed=CRATE_CC_NO_DEFAULTS
+CRATE_CC_NO_DEFAULTS = None
+cargo:rerun-if-env-changed=CFLAGS
+CFLAGS = None
+cargo:rerun-if-env-changed=HOST_CFLAGS
+HOST_CFLAGS = None
+cargo:rerun-if-env-changed=CFLAGS_x86_64_unknown_linux_ohos
+CFLAGS_x86_64_unknown_linux_ohos = None
+cargo:rerun-if-env-changed=CFLAGS_x86_64-unknown-linux-ohos
+CFLAGS_x86_64-unknown-linux-ohos = None
+warn: no default linker (`cc`) was found in your PATH
+warn: many Rust crates require a system C toolchain to build
+info: syncing channel updates for stable-x86_64-unknown-linux-ohos
+info: latest update on 2026-10-15 for version 1.99.1 (58cf8f9c3 2026-10-13)
+info: downloading 3 components
+
+  stable-x86_64-unknown-linux-ohos installed - rustc 1.99.1 (58cf8f9c3 2026-10-13)
+
+info: default toolchain set to stable-x86_64-unknown-linux-ohos
+info: using existing install for stable-x86_64-unknown-linux-ohos
+info: default toolchain set to stable-x86_64-unknown-linux-ohos
+
+  stable-x86_64-unknown-linux-ohos unchanged - rustc 1.99.1 (58cf8f9c3 2026-10-13)
+
+Default host: x86_64-unknown-linux-ohos
+rustup home:  /data/local/tmp/rustup-patch/interoperability/rustup-home
+
+installed toolchains
+--------------------
+stable-x86_64-unknown-linux-ohos (active, default)
+
+active toolchain
+----------------
+name: stable-x86_64-unknown-linux-ohos
+active because: it's the default toolchain
+installed targets:
+  x86_64-unknown-linux-ohos
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+binary: rustc
+commit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67
+commit-date: 2026-10-13
+host: x86_64-unknown-linux-ohos
+release: 1.99.1
+LLVM version: 23.1.1
+cargo 1.99.1 (5f94df478 2026-08-27)
+  [60] SSL peer certificate or SSH remote key was not OK (SSL certificate OpenSSL verify result: unable to get local issuer certificate (20))
+CARGO_EXPLICIT_CA_RESPECTED
+    Updating crates.io index
+serde = "1.0.229"    # A generic serialization/deserialization framework
+... and 24116 crates more (use --limit N to see more)
+note: to learn more about a package, run `cargo info <name>`
+CARGO_PLATFORM_CA_DEFAULT_OK
+/data/local/tmp/rustup-patch/interoperability/rustup-home/toolchains/stable-x86_64-unknown-linux-ohos/bin/rustc
+/data/local/tmp/rustup-patch/interoperability/rustup-home/toolchains/stable-x86_64-unknown-linux-ohos/bin/rustc: OK
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+COMPONENT_SIGN_FAILURE_ROLLED_BACK
+info: downloading 4 components
+info: downloading 2 components
+cargo-x86_64-unknown-linux-ohos
+clippy-x86_64-unknown-linux-ohos
+rust-analyzer-x86_64-unknown-linux-ohos
+rust-src
+rust-std-aarch64-unknown-linux-ohos
+rust-std-armv7-unknown-linux-ohos
+rust-std-x86_64-unknown-linux-ohos
+rustc-x86_64-unknown-linux-ohos
+rustfmt-x86_64-unknown-linux-ohos
+aarch64-unknown-linux-ohos
+armv7-unknown-linux-ohos
+x86_64-unknown-linux-ohos
+info: syncing channel updates for 1.99.1-x86_64-unknown-linux-ohos
+info: latest update on 2026-10-15 for version 1.99.1 (58cf8f9c3 2026-10-13)
+info: downloading 3 components
+
+  1.99.1-x86_64-unknown-linux-ohos installed - rustc 1.99.1 (58cf8f9c3 2026-10-13)
+
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+info: override toolchain for /data/local/tmp/rustup-patch/interoperability/fixture set to stable-x86_64-unknown-linux-ohos
+stable-x86_64-unknown-linux-ohos (directory override for '/data/local/tmp/rustup-patch/interoperability/fixture')
+   Compiling ohos-native-fixture v0.1.0 (/data/local/tmp/rustup-patch/interoperability/fixture)
+   Compiling ohos-native-macro v0.1.0 (/data/local/tmp/rustup-patch/interoperability/fixture/macro)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.39s
+     Running unittests src/lib.rs (target/debug/deps/ohos_native_fixture-5ecbc7dd08494e6b)
+
+running 1 test
+test answer_is_generated ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src/main.rs (target/debug/deps/ohos_native_fixture-bde2d335390f0096)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ohos_native_fixture
+
+running 1 test
+test src/lib.rs - answer (line 3) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+all doctests ran in 5.28s; merged doctests compilation took 5.11s
+   Compiling ohos-native-fixture v0.1.0 (/data/local/tmp/rustup-patch/interoperability/fixture)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.31s
+     Running `target/debug/ohos-native-fixture`
+OHOS_CARGO_BUILD_SCRIPT_PROC_MACRO_OK
+   Compiling ohos-native-fixture v0.1.0 (/data/local/tmp/rustup-patch/interoperability/fixture)
+   Compiling ohos-native-macro v0.1.0 (/data/local/tmp/rustup-patch/interoperability/fixture/macro)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.55s
+ Documenting ohos-native-fixture v0.1.0 (/data/local/tmp/rustup-patch/interoperability/fixture)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.70s
+   Generated /data/local/tmp/rustup-patch/interoperability/fixture/target/doc/ohos_native_fixture/index.html
+info: override toolchain for '/data/local/tmp/rustup-patch/interoperability/fixture' removed
+info: uninstalling toolchain linked
+info: toolchain linked uninstalled
+info: uninstalling toolchain 1.99.1-x86_64-unknown-linux-ohos
+info: toolchain 1.99.1-x86_64-unknown-linux-ohos uninstalled
+info: removing component rustfmt
+info: downloading component rustfmt
+rustfmt 1.10.0-stable (58cf8f9c35 2026-10-13)
+info: syncing channel updates for stable-x86_64-unknown-linux-ohos
+
+  stable-x86_64-unknown-linux-ohos unchanged - rustc 1.99.1 (58cf8f9c3 2026-10-13)
+
+Default host: x86_64-unknown-linux-ohos
+rustup home:  /data/local/tmp/rustup-patch/interoperability/rustup-home
+
+installed toolchains
+--------------------
+stable-x86_64-unknown-linux-ohos (active, default)
+
+active toolchain
+----------------
+name: stable-x86_64-unknown-linux-ohos
+active because: it's the default toolchain
+installed targets:
+  aarch64-unknown-linux-ohos
+  armv7-unknown-linux-ohos
+  x86_64-unknown-linux-ohos
+info: removing toolchains
+info: uninstalling toolchain stable-x86_64-unknown-linux-ohos
+info: toolchain stable-x86_64-unknown-linux-ohos uninstalled
+info: removing rustup home
+info: removing cargo home
+info: removing rustup binaries
+info: rustup is uninstalled
+ISOLATED_SELF_UNINSTALL_OK
+RUSTUP_REAL_TOOLCHAIN_INTEROPERABILITY_OK

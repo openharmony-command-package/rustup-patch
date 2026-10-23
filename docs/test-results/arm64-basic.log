@@ -1,0 +1,69 @@
+10-23 23:53:17.620 INFO  - add codesign section success
+10-23 23:53:17.648 INFO  - write code sign data success
+10-23 23:53:17.649 INFO  - sign success
+info: profile set to minimal
+info: default host tuple is aarch64-unknown-linux-ohos
+info: skipping toolchain installation
+
+
+Rust is installed now. Great!
+
+To get started you need Cargo's bin directory 
+(/data/local/tmp/rustup-patch/cargo-home/bin) in your PATH
+environment variable. This has not been done automatically.
+
+To configure your current shell, you need to source
+the corresponding env file under /data/local/tmp/rustup-patch/cargo-home.
+
+Consider running the right command for your shell (note the leading DOT):
+. "/data/local/tmp/rustup-patch/cargo-home/env" # For sh/ash/dash/pdksh
+cargo:rerun-if-env-changed=CC_aarch64-unknown-linux-ohos
+CC_aarch64-unknown-linux-ohos = None
+cargo:rerun-if-env-changed=CC_aarch64_unknown_linux_ohos
+CC_aarch64_unknown_linux_ohos = None
+cargo:rerun-if-env-changed=HOST_CC
+HOST_CC = None
+cargo:rerun-if-env-changed=CC
+CC = None
+cargo:rerun-if-env-changed=CC_ENABLE_DEBUG_OUTPUT
+cargo:warning=Compiler family detection failed due to error: ToolNotFound: failed to find tool "cc": No such file or directory (os error 2)
+cargo:rerun-if-env-changed=CRATE_CC_NO_DEFAULTS
+CRATE_CC_NO_DEFAULTS = None
+cargo:rerun-if-env-changed=CFLAGS
+CFLAGS = None
+cargo:rerun-if-env-changed=HOST_CFLAGS
+HOST_CFLAGS = None
+cargo:rerun-if-env-changed=CFLAGS_aarch64_unknown_linux_ohos
+CFLAGS_aarch64_unknown_linux_ohos = None
+cargo:rerun-if-env-changed=CFLAGS_aarch64-unknown-linux-ohos
+CFLAGS_aarch64-unknown-linux-ohos = None
+warn: no default linker (`cc`) was found in your PATH
+warn: many Rust crates require a system C toolchain to build
+rustup 1.29.2 (d8c92c676 2026-10-21) dirty 8 modifications
+info: This is the version for the rustup toolchain manager, not the rustc compiler.
+info: no `rustc` is currently active
+Default host: aarch64-unknown-linux-ohos
+rustup home:  /data/local/tmp/rustup-patch/rustup-home
+
+installed toolchains
+--------------------
+
+active toolchain
+----------------
+no active toolchain
+warn: no toolchain installed and no default toolchain set
+help: run 'rustup default stable' to download the latest stable release of Rust and set it as your default toolchain.
+/data/local/tmp/rustup-patch/rustup-home
+warn: no toolchain installed and no default toolchain set
+help: run 'rustup default stable' to download the latest stable release of Rust and set it as your default toolchain.
+info: profile set to minimal
+warn: no toolchain installed and no default toolchain set
+help: run 'rustup default stable' to download the latest stable release of Rust and set it as your default toolchain.
+info: auto-self-update mode set to disable
+warn: no toolchain installed and no default toolchain set
+help: run 'rustup default stable' to download the latest stable release of Rust and set it as your default toolchain.
+info: checking for self-update (current version: 1.29.2)
+  rustup unchanged - 1.29.2
+
+RUSTUP_BASIC_OK
+dfa8cafa4ac4e6c9e4b6e72125dcb5de41b6da23b6918abae2e0db57bf327e89  /data/local/tmp/rustup-patch/cargo-home/bin/rustup

@@ -1,0 +1,29 @@
+{
+  "status": "passed",
+  "arch": "x86_64",
+  "scope": "unsigned native self-update fixture, forced signer failure preserves installed binary/inode, successful download/sign/exec/self-replace preserves proxies",
+  "fixture_version": "1.29.2+ohos-fixture",
+  "upstream": {
+    "repository": "https://github.com/rust-lang/rustup.git",
+    "version": "1.29.2",
+    "tag": "1.29.2",
+    "commit": "d8c92c6765f85625b20482e165066bf1e98e7297",
+    "checked_at": "2026-10-23"
+  },
+  "patch_sha256": "ee616de896e92a0760cd388df4b6bfd9654b51b47467ea9e4d28250418dfa00d",
+  "archive_sha256": "43b46d4bbf9186ab80c17d0f3c23793d14fc7ae77d26b67dce06a3e7baf950f8",
+  "unsigned_fixture_sha256": "db8c4a548ef1d859c920025dd1078000b211ee02066c823882dd47c82edddfea",
+  "log_sha256": "aa3ec675dec64fa9141789997b8239f349b0abd0ddd57461a1f12066e95bbde8",
+  "tested_at": "2026-10-23T15:53:43.317111+00:00",
+  "qemu": {
+    "pid": 31855,
+    "port": 5593,
+    "server": 18791,
+    "hdc": "/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/toolchains/hdc",
+    "archive_sha256": "a1173c39b4bd9ae3e46de176867b501af51eff605466811b86d8370caeccd7ca",
+    "profile": "posix",
+    "qmp": "/Volumes/PSSD/rust-patch-work/qemu/x86_64/qmp.sock",
+    "memory_mib": 3072,
+    "power_policy": "powermgr stopped during headless Rust tests"
+  }
+}
