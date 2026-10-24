@@ -1,6 +1,6 @@
-10-23 23:53:56.613 INFO  - add codesign section success
-10-23 23:53:56.634 INFO  - write code sign data success
-10-23 23:53:56.635 INFO  - sign success
+10-24 18:16:41.161 INFO  - add codesign section success
+10-24 18:16:41.187 INFO  - write code sign data success
+10-24 18:16:41.188 INFO  - sign success
 info: profile set to minimal
 info: default host tuple is aarch64-unknown-linux-ohos
 info: skipping toolchain installation
@@ -73,12 +73,13 @@ commit-date: 2026-10-13
 host: aarch64-unknown-linux-ohos
 release: 1.99.1
 LLVM version: 23.1.1
+rustup-ohos-signing: 08d26fbfbf1257f5b4a4ca4ea58380be45a8ffd4f77421b0cb0f22e6d14d6c4f
 cargo 1.99.1 (5f94df478 2026-08-27)
   [60] SSL peer certificate or SSH remote key was not OK (SSL certificate OpenSSL verify result: unable to get local issuer certificate (20))
 CARGO_EXPLICIT_CA_RESPECTED
     Updating crates.io index
 serde = "1.0.229"    # A generic serialization/deserialization framework
-... and 24116 crates more (use --limit N to see more)
+... and 24149 crates more (use --limit N to see more)
 note: to learn more about a package, run `cargo info <name>`
 CARGO_PLATFORM_CA_DEFAULT_OK
 /data/local/tmp/rustup-patch/interoperability/rustup-home/toolchains/stable-aarch64-unknown-linux-ohos/bin/rustc
@@ -111,15 +112,15 @@ info: override toolchain for /data/local/tmp/rustup-patch/interoperability/fixtu
 stable-aarch64-unknown-linux-ohos (directory override for '/data/local/tmp/rustup-patch/interoperability/fixture')
    Compiling ohos-native-fixture v0.1.0 (/data/local/tmp/rustup-patch/interoperability/fixture)
    Compiling ohos-native-macro v0.1.0 (/data/local/tmp/rustup-patch/interoperability/fixture/macro)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.38s
-     Running unittests src/lib.rs (target/debug/deps/ohos_native_fixture-d2d7ce93f15307c5)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.71s
+     Running unittests src/lib.rs (target/debug/deps/ohos_native_fixture-2026fd47c3bf0eb6)
 
 running 1 test
 test answer_is_generated ... ok
 
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running unittests src/main.rs (target/debug/deps/ohos_native_fixture-f46a4e1fdcdad49b)
+     Running unittests src/main.rs (target/debug/deps/ohos_native_fixture-2ae9e1dcd9e3c63e)
 
 running 0 tests
 
@@ -130,24 +131,24 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 1 test
 test src/lib.rs - answer (line 3) ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
-all doctests ran in 0.17s; merged doctests compilation took 0.17s
+all doctests ran in 0.23s; merged doctests compilation took 0.22s
    Compiling ohos-native-fixture v0.1.0 (/data/local/tmp/rustup-patch/interoperability/fixture)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
      Running `target/debug/ohos-native-fixture`
 OHOS_CARGO_BUILD_SCRIPT_PROC_MACRO_OK
    Compiling ohos-native-fixture v0.1.0 (/data/local/tmp/rustup-patch/interoperability/fixture)
    Compiling ohos-native-macro v0.1.0 (/data/local/tmp/rustup-patch/interoperability/fixture/macro)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.27s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.34s
  Documenting ohos-native-fixture v0.1.0 (/data/local/tmp/rustup-patch/interoperability/fixture)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.14s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.17s
    Generated /data/local/tmp/rustup-patch/interoperability/fixture/target/doc/ohos_native_fixture/index.html
-Database loaded:     296.14ms, 0b (metadata 161.42ms, 0b; build 18.20ms, 0b)
+Database loaded:     335.52ms, 0b (metadata 200.88ms, 0b; build 15.10ms, 0b)
   item trees: 5
   dependency lines of code: 1_471_252, item trees: 2_951
   dependency item stats: traits: 854, impl: 9_716, mods: 2_972, macro calls: 5_593, macro rules: 1_052
-Item Tree Collection: 2.62s, 0b
+Item Tree Collection: 3.34s, 0b
   Total Statistics:
     crates: 4, mods: 4, decls: 7, bodies: 6, adts: 0, consts: 1, signatures: 6, variants: 0
   Workspace:
@@ -157,20 +158,20 @@ Item Tree Collection: 2.62s, 0b
   Dependencies:
     lines of code: 1_471_252, item trees: 2_951
     declarations: traits: 854, impl: 9_716, mods: 2_972, macro calls: 5_593, macro rules: 1_052
-Item Collection:     1.34s, 0b
-Crate lang items:    306.73ms, 0b
-Expression Store Lowering: 2.98ms, 0b
+Item Collection:     2.07s, 0b
+Crate lang items:    454.87ms, 0b
+Expression Store Lowering: 4.17ms, 0b
   exprs: 118, ??ty: 0 (0%), ?ty: 0 (0%), !ty: 0
   pats: 14, ??ty: 0 (0%), ?ty: 0 (0%), !ty: 0
   panics: 0
-Inference:           533.82ms, 0b
-MIR lowering:        1.27ms, 0b
+Inference:           367.62ms, 0b
+MIR lowering:        1.92ms, 0b
 Mir failed bodies: 0 (0%)
-Data layouts:        83.00ns, 0b
+Data layouts:        42.00ns, 0b
 Failed data layouts: 0 (100%)
-Const evaluation:    289.04µs, 0b
+Const evaluation:    106.12µs, 0b
 Failed const evals: 0 (0%)
-Total:               4.81s, 0b
+Total:               6.25s, 0b
 NATIVE_ANALYZER_PROJECT_OK
 info: override toolchain for '/data/local/tmp/rustup-patch/interoperability/fixture' removed
 info: uninstalling toolchain linked

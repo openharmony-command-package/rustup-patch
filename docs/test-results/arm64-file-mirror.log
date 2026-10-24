@@ -1,8 +1,8 @@
 export RUSTUP_DIST_SERVER=file:///data/local/tmp/rustup-patch/file-mirror-test/mirror
 export RUSTUP_UPDATE_ROOT=file:///data/local/tmp/rustup-patch/file-mirror-test/mirror/rustup
-10-23 23:54:27.711 INFO  - add codesign section success
-10-23 23:54:27.739 INFO  - write code sign data success
-10-23 23:54:27.740 INFO  - sign success
+10-24 18:17:17.271 INFO  - add codesign section success
+10-24 18:17:17.305 INFO  - write code sign data success
+10-24 18:17:17.306 INFO  - sign success
 info: profile set to minimal
 info: default host tuple is aarch64-unknown-linux-ohos
 info: syncing channel updates for stable-aarch64-unknown-linux-ohos
@@ -55,6 +55,7 @@ commit-date: 2026-10-13
 host: aarch64-unknown-linux-ohos
 release: 1.99.1
 LLVM version: 23.1.1
+rustup-ohos-signing: 08d26fbfbf1257f5b4a4ca4ea58380be45a8ffd4f77421b0cb0f22e6d14d6c4f
 cargo 1.99.1 (5f94df478 2026-08-27)
 NATIVE_FILE_MIRROR_BINARY_OK
 info: removing toolchains

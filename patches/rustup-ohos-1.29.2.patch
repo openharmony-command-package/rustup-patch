@@ -1,3 +1,38 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index eec3974..e3e4124 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -2127,8 +2127,10 @@ dependencies = [
+  "scopeguard",
+  "semver",
+  "serde",
++ "serde_json",
+  "sha2",
+  "sharded-slab",
++ "shlex",
+  "snapbox",
+  "strsim",
+  "tar",
+diff --git a/Cargo.toml b/Cargo.toml
+index 23a30d2..9069b47 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -88,6 +88,7 @@ same-file = "1"
+ semver = "1.0"
+ serde = { version = "1.0", features = ["derive"] }
+ sha2 = "0.11"
++shlex = "2.0"
+ sharded-slab = "0.1.1"
+ strsim = "0.11"
+ tar = "0.4.26"
+@@ -110,6 +111,7 @@ zstd = { version = "0.13", default-features = false }
+ # test only (depends on `test` feature)
+ snapbox = { version = "1", features = ["term-svg"], optional = true }
+ walkdir = { version = "2", optional = true }
++serde_json = "1"
+ 
+ [target."cfg(windows)".dependencies]
+ scopeguard = "1"
 diff --git a/rustup-init.sh b/rustup-init.sh
 index fbfdca9..0458414 100755
 --- a/rustup-init.sh
@@ -33,6 +68,29 @@ index fbfdca9..0458414 100755
                  _ostype="${_ostype}eabihf"
              fi
              ;;
+diff --git a/src/bin/rustup-init.rs b/src/bin/rustup-init.rs
+index ded74b2..60334c8 100644
+--- a/src/bin/rustup-init.rs
++++ b/src/bin/rustup-init.rs
+@@ -37,6 +37,18 @@ fn main() -> Result<ExitCode> {
+     pre_rustup_main_init();
+ 
+     let process = Process::os();
++    #[cfg(target_env = "ohos")]
++    if rustup::ohos::is_linker_invocation() {
++        return rustup::ohos::run_linker().map(|code| ExitCode::from(code.0 as u8));
++    }
++    #[cfg(target_env = "ohos")]
++    if rustup::ohos::is_compiler_invocation() {
++        return rustup::ohos::run_compiler().map(|code| ExitCode::from(code.0 as u8));
++    }
++    #[cfg(target_env = "ohos")]
++    if rustup::ohos::is_rustdoc_invocation() {
++        return rustup::ohos::run_rustdoc().map(|code| ExitCode::from(code.0 as u8));
++    }
+     let runtime = tokio::runtime::Builder::new_multi_thread()
+         .enable_all()
+         .worker_threads(process.io_thread_count()?.into())
 diff --git a/src/cli/self_update.rs b/src/cli/self_update.rs
 index 88bc516..0066e80 100644
 --- a/src/cli/self_update.rs
@@ -68,6 +126,598 @@ index b099534..6c11251 100644
              (Some(pw), Some(eh)) if eh != pw => return (true, PathBuf::from(eh), pw),
              (None, _) => warn!("getpwuid_r: couldn't get user data"),
              _ => {}
+diff --git a/src/command.rs b/src/command.rs
+index 695b9ab..9d6ef45 100644
+--- a/src/command.rs
++++ b/src/command.rs
+@@ -15,7 +15,13 @@ pub(crate) fn run_command_for_dir<S: AsRef<OsStr> + Debug>(
+     arg0: &str,
+     args: &[S],
+ ) -> Result<ExitStatus> {
++    #[cfg(target_env = "ohos")]
++    let args = ohos::prepare_command(&mut cmd, arg0, args)?;
+     cmd.args(args);
++    #[cfg(target_env = "ohos")]
++    if ohos::verbose_version(arg0, cmd.get_args()) {
++        return ohos::run_version(&mut cmd);
++    }
+ 
+     // FIXME rust-lang/rust#32254. It's not clear to me
+     // when and why this is needed.
+@@ -52,3 +58,573 @@ pub(crate) fn run_command_for_dir<S: AsRef<OsStr> + Debug>(
+         cmd.status()
+     }
+ }
++
++#[cfg(target_env = "ohos")]
++pub mod ohos {
++    use std::{
++        collections::hash_map::DefaultHasher,
++        env,
++        ffi::{OsStr, OsString},
++        fs,
++        hash::{Hash, Hasher},
++        io::{self, Write},
++        os::unix::{
++            ffi::{OsStrExt, OsStringExt},
++            fs::symlink,
++        },
++        path::{Path, PathBuf},
++        process::Command,
++    };
++
++    use anyhow::{Context, Result, anyhow, bail};
++
++    const PROXY: &str = "RUSTUP_OHOS_LINKER_PROXY";
++    const REAL: &str = "RUSTUP_OHOS_REAL_LINKER";
++    const COMPILER: &str = "RUSTUP_OHOS_COMPILER_PROXY";
++    const INNER: &str = "RUSTUP_OHOS_INNER_WRAPPER";
++    const RUSTDOC: &str = "RUSTUP_OHOS_RUSTDOC_PROXY";
++    const REAL_RUSTDOC: &str = "RUSTUP_OHOS_REAL_RUSTDOC";
++
++    fn suffix(arg: &OsStr, prefix: &[u8]) -> Option<OsString> {
++        arg.as_bytes()
++            .strip_prefix(prefix)
++            .map(|x| OsString::from_vec(x.to_vec()))
++    }
++
++    fn command_env(cmd: &Command, key: &str) -> Option<OsString> {
++        match cmd.get_envs().find(|(name, _)| *name == key) {
++            Some((_, value)) => value.map(OsStr::to_os_string),
++            None => env::var_os(key),
++        }
++    }
++
++    fn compiler_args(args: &[OsString]) -> Result<Vec<OsString>> {
++        let mut result = Vec::new();
++        let mut shell = false;
++        for arg in args {
++            if let Some(file) = suffix(arg, b"@") {
++                if shell && let Some(path) = suffix(&file, b"shell:") {
++                    let content = fs::read_to_string(&path)?;
++                    let values = shlex::split(&content)
++                        .ok_or_else(|| anyhow!("invalid compiler response file"))?;
++                    result.extend(values.into_iter().map(OsString::from));
++                } else {
++                    result.extend(fs::read_to_string(&file)?.lines().map(OsString::from));
++                }
++            } else {
++                result.push(arg.clone());
++            }
++            shell = result
++                .windows(2)
++                .any(|x| x[0] == "-Z" && x[1] == "shell-argfiles")
++                || result.iter().any(|x| x == "-Zshell-argfiles");
++        }
++        Ok(result)
++    }
++
++    fn ohos_target(target: Option<&OsStr>) -> Result<bool> {
++        let Some(target) = target else {
++            return Ok(true);
++        };
++        if Path::new(target).extension() == Some(OsStr::new("json")) {
++            let value: serde_json::Value = serde_json::from_slice(&fs::read(target)?)?;
++            return Ok(value.get("env").and_then(|x| x.as_str()) == Some("ohos")
++                || value.get("os").and_then(|x| x.as_str()) == Some("ohos")
++                || value
++                    .get("llvm-target")
++                    .and_then(|x| x.as_str())
++                    .is_some_and(|x| x.ends_with("-ohos")));
++        }
++        Ok(target.as_bytes().ends_with(b"-linux-ohos"))
++    }
++
++    fn proxy(cmd: &Command, real: &OsStr) -> Result<PathBuf> {
++        proxy_context(cmd, real, None)
++    }
++
++    fn proxy_context(cmd: &Command, real: &OsStr, context: Option<&OsStr>) -> Result<PathBuf> {
++        let root =
++            command_env(cmd, "RUSTUP_HOME").ok_or_else(|| anyhow!("RUSTUP_HOME is not set"))?;
++        let source = crate::utils::current_exe()?;
++        let name = Path::new(real)
++            .file_name()
++            .filter(|x| !x.is_empty())
++            .ok_or_else(|| anyhow!("invalid OHOS linker path"))?;
++        let mut hash = DefaultHasher::new();
++        source.hash(&mut hash);
++        context.hash(&mut hash);
++        if let Some(context) = context {
++            let path = Path::new(context);
++            let resolved = if path.components().count() > 1 {
++                Some(path.to_path_buf())
++            } else {
++                command_env(cmd, "PATH")
++                    .into_iter()
++                    .flat_map(|x| env::split_paths(&x).collect::<Vec<_>>())
++                    .map(|x| x.join(path))
++                    .find(|x| x.is_file())
++            };
++            if let Some(path) = resolved {
++                path.hash(&mut hash);
++                if let Ok(metadata) = fs::metadata(path) {
++                    metadata.len().hash(&mut hash);
++                    metadata.modified().ok().hash(&mut hash);
++                }
++            }
++        }
++        let directory = PathBuf::from(root)
++            .join("ohos-linker-v1")
++            .join(format!("{:016x}", hash.finish()));
++        fs::create_dir_all(&directory)?;
++        let path = directory.join(name);
++        if fs::read_link(&path).ok().as_ref() != Some(&source) {
++            let temporary = tempfile::NamedTempFile::new_in(&directory)?.into_temp_path();
++            fs::remove_file(&temporary)?;
++            symlink(&source, &temporary)?;
++            fs::rename(&temporary, &path)?;
++        }
++        Ok(path)
++    }
++
++    pub(crate) fn prepare_command<S: AsRef<OsStr>>(
++        cmd: &mut Command,
++        name: &str,
++        args: &[S],
++    ) -> Result<Vec<OsString>> {
++        let mut original: Vec<OsString> = args.iter().map(|x| x.as_ref().to_os_string()).collect();
++        if matches!(
++            Path::new(name).file_name().and_then(|x| x.to_str()),
++            Some("cargo" | "cargo-clippy" | "cargo-miri")
++        ) {
++            configure_cargo(cmd, &original)?;
++            return Ok(original);
++        }
++        if !matches!(
++            Path::new(name).file_name().and_then(|x| x.to_str()),
++            Some("rustc" | "rustdoc" | "clippy-driver")
++        ) {
++            return Ok(original);
++        }
++        let expanded = compiler_args(&original)?;
++        if expanded.iter().any(|x| {
++            x == "-V" || x == "-vV" || x == "-Vv" || x == "--version" || x == "-h" || x == "--help"
++        }) {
++            return Ok(original);
++        }
++        let mut target = None;
++        let mut real = None;
++        let mut iter = expanded.iter();
++        while let Some(arg) = iter.next() {
++            if arg == "--" {
++                break;
++            }
++            if arg == "--target" {
++                target = iter.next().cloned();
++            } else if let Some(value) = suffix(arg, b"--target=") {
++                target = Some(value);
++            } else if arg == "-C" || arg == "--codegen" {
++                if let Some(value) = iter.next().and_then(|x| suffix(x, b"linker=")) {
++                    real = Some(value);
++                }
++            } else if let Some(value) =
++                suffix(arg, b"-Clinker=").or_else(|| suffix(arg, b"--codegen=linker="))
++            {
++                real = Some(value);
++            }
++        }
++        if !ohos_target(target.as_deref())? {
++            return Ok(original);
++        }
++        if real.as_ref() == command_env(cmd, PROXY).as_ref()
++            && real.is_some()
++            && command_env(cmd, REAL).is_some()
++        {
++            return Ok(original);
++        }
++        let target_linker = target
++            .as_ref()
++            .filter(|x| Path::new(x).extension() == Some(OsStr::new("json")))
++            .map(|path| -> Result<Option<OsString>> {
++                let value: serde_json::Value = serde_json::from_slice(&fs::read(path)?)?;
++                Ok(value
++                    .get("linker")
++                    .and_then(|x| x.as_str())
++                    .map(OsString::from))
++            })
++            .transpose()?
++            .flatten();
++        let real = real
++            .or_else(|| command_env(cmd, "RUSTUP_OHOS_LINKER"))
++            .or(target_linker)
++            .unwrap_or_else(|| "cc".into());
++        let proxy = proxy(cmd, &real)?;
++        if Path::new(&real) == proxy {
++            bail!("the real OHOS linker cannot be the rustup signing proxy");
++        }
++        cmd.env(REAL, real).env(PROXY, &proxy);
++        let mut option = OsString::from("-Clinker=");
++        option.push(proxy);
++        if expanded.iter().any(|x| x == "--") {
++            original = expanded;
++            let index = original.iter().position(|x| x == "--").unwrap();
++            original.insert(index, option);
++        } else {
++            original.push(option);
++        }
++        Ok(original)
++    }
++
++    fn relative_program(value: &OsStr, base: &Path) -> OsString {
++        if value.as_bytes().contains(&b'/') || value.as_bytes().contains(&b'\\') {
++            base.join(value).into_os_string()
++        } else {
++            value.to_os_string()
++        }
++    }
++
++    fn configured_tool(value: &toml::Value, base: &Path, key: &str) -> Result<Option<OsString>> {
++        value
++            .get("build")
++            .and_then(|x| x.get(key))
++            .map(|v| {
++                let value = v
++                    .as_str()
++                    .ok_or_else(|| anyhow!("build.{key} must be a string"))?;
++                Ok(relative_program(OsStr::new(value), base))
++            })
++            .transpose()
++    }
++
++    fn file_tool(path: &Path, depth: usize, key: &str) -> Result<Option<OsString>> {
++        if depth > 16 {
++            bail!("Cargo config includes are nested too deeply");
++        }
++        let text = fs::read_to_string(path)?;
++        let value: toml::Value = toml::from_str(&text)?;
++        let parent = path.parent().unwrap_or(Path::new("."));
++        let base = parent.parent().unwrap_or(parent);
++        let mut wrapper = None;
++        if let Some(includes) = value.get("include") {
++            let entries: Vec<_> = includes
++                .as_array()
++                .map(|x| x.iter().collect())
++                .unwrap_or_else(|| vec![includes]);
++            for entry in entries {
++                let (name, optional) = if let Some(name) = entry.as_str() {
++                    (name, false)
++                } else {
++                    (
++                        entry
++                            .get("path")
++                            .and_then(|x| x.as_str())
++                            .ok_or_else(|| anyhow!("invalid Cargo config include"))?,
++                        entry
++                            .get("optional")
++                            .and_then(|x| x.as_bool())
++                            .unwrap_or(false),
++                    )
++                };
++                let included = parent.join(name);
++                if optional && !included.exists() {
++                    continue;
++                }
++                wrapper = file_tool(&included, depth + 1, key)?.or(wrapper);
++            }
++        }
++        Ok(configured_tool(&value, base, key)?.or(wrapper))
++    }
++
++    fn cargo_tool(
++        cmd: &Command,
++        args: &[OsString],
++        key: &str,
++        variable: &str,
++    ) -> Result<Option<OsString>> {
++        let mut cwd = cmd
++            .get_current_dir()
++            .map(Path::to_path_buf)
++            .unwrap_or(env::current_dir()?);
++        let mut cli = Vec::new();
++        let mut iter = args.iter();
++        while let Some(arg) = iter.next() {
++            if arg == "--" {
++                break;
++            }
++            if arg == "-C" {
++                cwd = cwd.join(
++                    iter.next()
++                        .ok_or_else(|| anyhow!("missing Cargo -C directory"))?,
++                );
++            } else if arg == "--config" {
++                cli.push(
++                    iter.next()
++                        .ok_or_else(|| anyhow!("missing Cargo --config value"))?
++                        .clone(),
++                );
++            } else if let Some(value) = suffix(arg, b"--config=") {
++                cli.push(value);
++            }
++        }
++        if let Some(wrapper) = command_env(cmd, variable) {
++            return Ok(Some(relative_program(&wrapper, &cwd)));
++        }
++        let home = command_env(cmd, "CARGO_HOME").map(PathBuf::from);
++        let mut directories = Vec::new();
++        if let Some(home) = home {
++            directories.push(home);
++        }
++        directories.extend(
++            cwd.ancestors()
++                .collect::<Vec<_>>()
++                .into_iter()
++                .rev()
++                .map(|x| x.join(".cargo")),
++        );
++        let mut wrapper = None;
++        for directory in directories {
++            let legacy = directory.join("config");
++            let modern = directory.join("config.toml");
++            let path = if legacy.is_file() { legacy } else { modern };
++            if path.is_file() {
++                wrapper = file_tool(&path, 0, key)?.or(wrapper);
++            }
++        }
++        let config_variable = format!("CARGO_BUILD_{}", key.replace('-', "_").to_uppercase());
++        if let Some(value) = command_env(cmd, &config_variable) {
++            wrapper = Some(relative_program(&value, &cwd));
++        }
++        for value in cli {
++            let value = value
++                .to_str()
++                .ok_or_else(|| anyhow!("Cargo config must be UTF-8"))?;
++            let candidate = if value.contains('=') {
++                configured_tool(&toml::from_str(value)?, &cwd, key)?
++            } else {
++                file_tool(&cwd.join(value), 0, key)?
++            };
++            wrapper = candidate.or(wrapper);
++        }
++        Ok(wrapper)
++    }
++
++    fn configure_cargo(cmd: &mut Command, args: &[OsString]) -> Result<()> {
++        let existing = command_env(cmd, "RUSTC_WRAPPER");
++        let inherited = command_env(cmd, COMPILER);
++        let inner = if inherited.is_some() && existing == inherited {
++            command_env(cmd, INNER)
++        } else {
++            cargo_tool(cmd, args, "rustc-wrapper", "RUSTC_WRAPPER")?
++        }
++        .filter(|x| !x.is_empty());
++        let path = proxy_context(cmd, OsStr::new("rustup-ohos-rustc"), inner.as_deref())?;
++        if let Some(inner) = inner {
++            cmd.env(INNER, inner);
++        } else {
++            cmd.env_remove(INNER);
++        }
++        cmd.env(COMPILER, &path).env("RUSTC_WRAPPER", path);
++        let existing = command_env(cmd, "RUSTDOC");
++        let inherited = command_env(cmd, RUSTDOC);
++        let configured_rustdoc = if inherited.is_some() && existing == inherited {
++            command_env(cmd, REAL_RUSTDOC)
++        } else {
++            cargo_tool(cmd, args, "rustdoc", "RUSTDOC")?
++        };
++        let rustdoc = match configured_rustdoc {
++            Some(path) => path,
++            None => {
++                let toolchain = PathBuf::from(
++                    command_env(cmd, "RUSTUP_TOOLCHAIN")
++                        .ok_or_else(|| anyhow!("RUSTUP_TOOLCHAIN is not set"))?,
++                );
++                let root = if toolchain.is_absolute() {
++                    toolchain
++                } else {
++                    PathBuf::from(
++                        command_env(cmd, "RUSTUP_HOME")
++                            .ok_or_else(|| anyhow!("RUSTUP_HOME is not set"))?,
++                    )
++                    .join("toolchains")
++                    .join(toolchain)
++                };
++                root.join("bin/rustdoc").into_os_string()
++            }
++        };
++        let path = proxy_context(cmd, OsStr::new("rustup-ohos-rustdoc"), Some(&rustdoc))?;
++        if Path::new(&rustdoc) == path {
++            bail!("recursive OHOS rustdoc wrapper");
++        }
++        cmd.env(REAL_RUSTDOC, rustdoc)
++            .env(RUSTDOC, &path)
++            .env("RUSTDOC", path);
++        Ok(())
++    }
++
++    pub fn is_compiler_invocation() -> bool {
++        env::var_os(COMPILER).is_some_and(|proxy| env::args_os().next().as_ref() == Some(&proxy))
++    }
++
++    pub fn is_rustdoc_invocation() -> bool {
++        env::var_os(RUSTDOC).is_some_and(|proxy| env::args_os().next().as_ref() == Some(&proxy))
++    }
++
++    pub fn run_rustdoc() -> Result<crate::utils::ExitCode> {
++        use std::os::unix::process::CommandExt;
++        let real =
++            env::var_os(REAL_RUSTDOC).ok_or_else(|| anyhow!("the real OHOS rustdoc is not set"))?;
++        let original: Vec<_> = env::args_os().skip(1).collect();
++        let mut cmd = Command::new(real);
++        let args = prepare_command(&mut cmd, "rustdoc", &original)?;
++        cmd.args(args);
++        Err(cmd.exec()).context("running the OHOS rustdoc wrapper")
++    }
++
++    pub(crate) fn verbose_version<'a>(name: &str, args: impl Iterator<Item = &'a OsStr>) -> bool {
++        if !matches!(
++            Path::new(name).file_name().and_then(|x| x.to_str()),
++            Some("rustc" | "clippy-driver")
++        ) {
++            return false;
++        }
++        let args: Vec<_> = args.collect();
++        args.iter().any(|x| *x == "-vV" || *x == "-Vv")
++            || (args.iter().any(|x| *x == "-V" || *x == "--version")
++                && args.iter().any(|x| *x == "-v" || *x == "--verbose"))
++    }
++
++    pub(crate) fn run_version(cmd: &mut Command) -> Result<std::process::ExitStatus> {
++        use sha2::Digest;
++        let output = cmd.output()?;
++        io::stdout().write_all(&output.stdout)?;
++        if output.status.success() {
++            let mut hash = sha2::Sha256::new();
++            hash.update(include_bytes!("command.rs"));
++            hash.update(include_bytes!("utils/mod.rs"));
++            let digest: String = hash
++                .finalize()
++                .iter()
++                .map(|byte| format!("{byte:02x}"))
++                .collect();
++            let marker = format!("rustup-ohos-signing: {digest}");
++            if !output
++                .stdout
++                .split(|x| *x == b'\n')
++                .any(|x| x == marker.as_bytes())
++            {
++                writeln!(io::stdout(), "{marker}")?;
++            }
++        }
++        io::stderr().write_all(&output.stderr)?;
++        Ok(output.status)
++    }
++
++    pub fn run_compiler() -> Result<crate::utils::ExitCode> {
++        use std::os::unix::process::CommandExt;
++        let mut args = env::args_os().skip(1);
++        let compiler = args
++            .next()
++            .ok_or_else(|| anyhow!("missing compiler for OHOS wrapper"))?;
++        let original: Vec<_> = args.collect();
++        let mut cmd = if let Some(inner) = env::var_os(INNER).filter(|x| !x.is_empty()) {
++            if env::var_os(COMPILER).as_ref() == Some(&inner) {
++                bail!("recursive OHOS compiler wrapper");
++            }
++            let mut cmd = Command::new(inner);
++            cmd.arg(compiler);
++            cmd
++        } else {
++            Command::new(compiler)
++        };
++        let args = prepare_command(&mut cmd, "rustc", &original)?;
++        let version = verbose_version("rustc", args.iter().map(OsString::as_os_str));
++        cmd.args(args);
++        if version {
++            return run_version(&mut cmd).map(crate::utils::ExitCode::from);
++        }
++        Err(cmd.exec()).context("running the OHOS compiler wrapper")
++    }
++
++    pub fn is_linker_invocation() -> bool {
++        env::var_os(PROXY).is_some_and(|proxy| env::args_os().next().as_ref() == Some(&proxy))
++    }
++
++    fn linker_args(args: &[OsString], depth: usize) -> Result<Vec<OsString>> {
++        if depth > 16 {
++            bail!("OHOS linker response files are nested too deeply");
++        }
++        let mut result = Vec::new();
++        let mut iter = args.iter();
++        while let Some(arg) = iter.next() {
++            if let Some(file) = suffix(arg, b"@") {
++                let bytes = fs::read(&file)?;
++                let mut parser = shlex::bytes::Shlex::new(&bytes);
++                let values: Vec<_> = parser.by_ref().map(OsString::from_vec).collect();
++                if parser.had_error {
++                    bail!("invalid linker response file");
++                }
++                result.extend(linker_args(&values, depth + 1)?);
++            } else if let Some(value) = suffix(arg, b"-Wl,") {
++                let values: Vec<_> = value
++                    .as_bytes()
++                    .split(|x| *x == b',')
++                    .map(|x| OsString::from_vec(x.to_vec()))
++                    .collect();
++                result.extend(linker_args(&values, depth + 1)?);
++            } else if arg == "-Xlinker" {
++                result.push(
++                    iter.next()
++                        .ok_or_else(|| anyhow!("missing -Xlinker value"))?
++                        .clone(),
++                );
++            } else {
++                result.push(arg.clone());
++            }
++        }
++        Ok(result)
++    }
++
++    pub fn run_linker() -> Result<crate::utils::ExitCode> {
++        let real = env::var_os(REAL).ok_or_else(|| anyhow!("the real OHOS linker is not set"))?;
++        let original: Vec<_> = env::args_os().skip(1).collect();
++        let expanded = linker_args(&original, 0)?;
++        let mut output = PathBuf::from("a.out");
++        let mut has_output = false;
++        let mut iter = expanded.iter();
++        while let Some(arg) = iter.next() {
++            if arg == "-o" || arg == "--output" {
++                output = PathBuf::from(
++                    iter.next()
++                        .ok_or_else(|| anyhow!("missing linker output path"))?,
++                );
++                has_output = true;
++            } else if let Some(value) = suffix(arg, b"--output=").or_else(|| suffix(arg, b"-o")) {
++                output = PathBuf::from(value);
++                has_output = true;
++            }
++        }
++        let probe = !has_output
++            && expanded.iter().any(|x| {
++                x == "--version"
++                    || x == "-v"
++                    || x == "--help"
++                    || x == "-h"
++                    || x == "-E"
++                    || x == "-c"
++                    || x == "-S"
++            });
++        let status = Command::new(&real)
++            .args(&original)
++            .status()
++            .with_context(|| {
++                format!("could not run OHOS linker '{}'", Path::new(&real).display())
++            })?;
++        if !status.success() || probe {
++            return Ok(crate::utils::ExitCode(status.code().unwrap_or(1)));
++        }
++        if let Err(error) = crate::utils::sign_ohos(&output) {
++            let _ = fs::remove_file(&output);
++            return Err(error);
++        }
++        Ok(crate::utils::ExitCode::SUCCESS)
++    }
++}
 diff --git a/src/dist/component/transaction.rs b/src/dist/component/transaction.rs
 index c1cafa3..a3bf62a 100644
 --- a/src/dist/component/transaction.rs
@@ -213,8 +863,21 @@ index 31f7c83..b4c0971 100644
          let result =
              Verifier::new_with_extra_roots(RUSTUP_TRUST_ANCHORS.iter().cloned(), provider.clone());
          #[cfg(target_os = "android")]
+diff --git a/src/lib.rs b/src/lib.rs
+index 0daf2f6..232d198 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -68,6 +68,8 @@ pub mod cli;
+ #[cfg(all(feature = "reqwest-rustls-tls", not(target_os = "android")))]
+ mod anchors;
+ mod command;
++#[cfg(target_env = "ohos")]
++pub use command::ohos;
+ mod config;
+ mod diskio;
+ pub mod dist;
 diff --git a/src/toolchain.rs b/src/toolchain.rs
-index 57ed54a..9bfffca 100644
+index 57ed54a..5ec73eb 100644
 --- a/src/toolchain.rs
 +++ b/src/toolchain.rs
 @@ -184,6 +184,12 @@ impl<'a> Toolchain<'a> {
@@ -230,16 +893,39 @@ index 57ed54a..9bfffca 100644
          #[cfg_attr(not(target_os = "macos"), allow(unused_mut))]
          let mut new_path = vec![self.path.join("lib")];
  
-@@ -275,6 +281,9 @@ impl<'a> Toolchain<'a> {
+@@ -275,11 +281,32 @@ impl<'a> Toolchain<'a> {
                  // Append to PATH (the default)
                  _ => Some(self.path.join("bin")),
              }
 +        } else if cfg!(target_env = "ohos") {
-+            path_entries.push(self.path.join("bin"));
-+            None
++            Some(self.path.join("bin"))
          } else {
              None
          };
+ 
++        #[cfg(not(target_env = "ohos"))]
+         env_var::insert_path("PATH", path_entries, append, cmd, self.cfg.process);
++        #[cfg(target_env = "ohos")]
++        {
++            let old = self.cfg.process.var_os("PATH");
++            let mut paths = Vec::new();
++            for path in path_entries
++                .into_iter()
++                .chain(old.as_deref().into_iter().flat_map(env::split_paths))
++                .chain(append)
++            {
++                if !paths.contains(&path) {
++                    paths.push(path);
++                }
++            }
++            cmd.env(
++                "PATH",
++                env::join_paths(paths).expect("valid OHOS toolchain PATH"),
++            );
++        }
+     }
+ 
+     /// Infallible function that describes the version of rustc in an installed distribution
 diff --git a/src/utils/mod.rs b/src/utils/mod.rs
 index 414a568..4bc6036 100644
 --- a/src/utils/mod.rs

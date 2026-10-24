@@ -1,6 +1,6 @@
 info: checking for self-update (current version: 1.29.2)
-error: could not download file from 'https://10.0.2.2:18894/release-stable.toml' to '/data/local/tmp/rustup-patch/tmp/rustup-updateznbFiX/release-stable.toml': error downloading file: error sending request for url (https://10.0.2.2:18894/release-stable.toml): client error (Connect): invalid peer certificate: UnknownIssuer
-error: could not download file from 'https://10.0.2.2:18894/release-stable.toml' to '/data/local/tmp/rustup-patch/tmp/rustup-updateznbFiX/release-stable.toml': error downloading file: error sending request for url (https://10.0.2.2:18894/release-stable.toml): client error (Connect): invalid peer certificate: UnknownIssuer
+error: could not download file from 'https://10.0.2.2:18894/release-stable.toml' to '/data/local/tmp/rustup-patch/tmp/rustup-updateTCOolg/release-stable.toml': error downloading file: error sending request for url (https://10.0.2.2:18894/release-stable.toml): client error (Connect): invalid peer certificate: UnknownIssuer
+error: could not download file from 'https://10.0.2.2:18894/release-stable.toml' to '/data/local/tmp/rustup-patch/tmp/rustup-updateTCOolg/release-stable.toml': error downloading file: error sending request for url (https://10.0.2.2:18894/release-stable.toml): client error (Connect): invalid peer certificate: UnknownIssuer
 UNTRUSTED_TLS_REJECTED
 info: checking for self-update (current version: 1.29.2)
   rustup unchanged - 1.29.2

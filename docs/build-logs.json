@@ -6,14 +6,15 @@
     "commit": "d8c92c6765f85625b20482e165066bf1e98e7297",
     "checked_at": "2026-10-23"
   },
+  "patch_sha256": "2c1700762c06de180448e1f44aa870c58359f8b1def631f2813e9652df1bd049",
   "logs": {
-    "build-arm64.log": "5751883942c7a70f09c10c745ffbf2de0cd7392beee9abc23de728b30597c27a",
-    "build-arm64.json": "1494fb56d34304325edc19a300f0bcba3d3cc35d8f4541c3e066601bacec6b2b",
-    "build-armv7a.log": "04cadfdee9741bb89dd229be458c5e55ab734fb451f4c7b8d443235b4117bf3d",
-    "build-armv7a.json": "25e0fc4cb3cc6a3084cc464afb61a67fc45fa2eb634ed1ca39da3cb8d3e20f49",
-    "build-x86_64.log": "c227a19319b4e1224d1dc7c6f837e1b847ec6f9237cdaf90f61011faca9f2042",
-    "build-x86_64.json": "682fbbde9eec024b91075327190c45ce7536b9c4ec8a0867e8995353e48afe14"
+    "build-arm64.log": "96c0a4daa501340a0394c1a3005ea80a3f135dda349674e306849b58b4bc86cf",
+    "build-arm64.json": "d57346ecd57651ed0ecace46ab846fbddd3e17b11fcb8d57c8c62466628262f2",
+    "build-armv7a.log": "03e3464eb5026d321e64941698e8a3cdd5ee7d1b905d091408cfeefa1eb819d0",
+    "build-armv7a.json": "a1c1e41563a874952f7dc77f33055834c33f262667cda155827d95b33c44f78f",
+    "build-x86_64.log": "34f38e75165f813a22739dbef3bcd7628a4b3cc6cd108245cf23013ba585d815",
+    "build-x86_64.json": "1ee25bb7930d6b08cdc7078b7cf8e1c87fd56019215c83a1cbe0dc3fd94954da"
   },
-  "archive_sha256": "6b78039724797e50eefcbe32bbbac63b832f95ccb4d251e5d9a1fbe058cb0b58",
-  "created_at": "2026-10-23T16:01:33.003469+00:00"
+  "archive_sha256": "cf318138117bcfe5441c8cf400d73a3683d4658ce639bbeb2bafba6faf8c38fe",
+  "created_at": "2026-10-24T02:16:01.720454+00:00"
 }

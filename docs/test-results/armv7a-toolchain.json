@@ -2,12 +2,12 @@
   "status": "passed",
   "arch": "armv7a",
   "scope": "real native Rust dist install, default/proxies, transactional component signing failure, component add/remove, all OHOS std targets, versioned/custom toolchains, override, native Cargo/proc-macro/build-script/rustdoc/fmt/Clippy/analyzer, update, isolated self-uninstall",
-  "archive_sha256": "c82df625e4e2b3748cb7e5dcc3f18d54f734cd048fe93357e3f74bba3c666763",
-  "patch_sha256": "ee616de896e92a0760cd388df4b6bfd9654b51b47467ea9e4d28250418dfa00d",
-  "mirror_info_sha256": "63555ce7550e3ca6dcb7e54123bdea42cf2148771b0237f2ad53635460b6a28d",
+  "archive_sha256": "b1cefa0f89a15e7075ccaa85c623e2c252a6fbae08cca2a7ab4895b8be1fc4dc",
+  "patch_sha256": "2c1700762c06de180448e1f44aa870c58359f8b1def631f2813e9652df1bd049",
+  "mirror_info_sha256": "e04918c51ca3d14e1603fa6491c0243fb6a65295d46f7f5319d95381a9c591f8",
   "analyzer_project": false,
   "qemu": {
-    "pid": 31865,
+    "pid": 56204,
     "port": 5592,
     "server": 18791,
     "hdc": "/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/toolchains/hdc",
@@ -17,6 +17,6 @@
     "memory_mib": 3072,
     "power_policy": "powermgr stopped during headless Rust tests"
   },
-  "log_sha256": "09d3c02a986876c067e435c025b11ab4f1f719adcbd29a5d1c28d1c7aeff5c3b",
-  "tested_at": "2026-10-23T16:00:58.763955+00:00"
+  "log_sha256": "1d9d787f658b4d54a57e524248788e11f4e380e5bb268b2692557980579e2bfa",
+  "tested_at": "2026-10-24T02:29:15.341179+00:00"
 }

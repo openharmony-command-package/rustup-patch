@@ -1,6 +1,6 @@
-10-24 07:55:31.974 INFO  - add codesign section success
-10-24 07:55:33.799 INFO  - write code sign data success
-10-24 07:55:33.893 INFO  - sign success
+10-24 18:22:46.096 INFO  - add codesign section success
+10-24 18:22:48.183 INFO  - write code sign data success
+10-24 18:22:48.250 INFO  - sign success
 info: profile set to minimal
 info: default host tuple is armv7-unknown-linux-ohos
 info: skipping toolchain installation
@@ -73,12 +73,13 @@ commit-date: 2026-10-13
 host: armv7-unknown-linux-ohos
 release: 1.99.1
 LLVM version: 23.1.1
+rustup-ohos-signing: 08d26fbfbf1257f5b4a4ca4ea58380be45a8ffd4f77421b0cb0f22e6d14d6c4f
 cargo 1.99.1 (5f94df478 2026-08-27)
   [60] SSL peer certificate or SSH remote key was not OK (SSL certificate OpenSSL verify result: unable to get local issuer certificate (20))
 CARGO_EXPLICIT_CA_RESPECTED
     Updating crates.io index
 serde = "1.0.229"    # A generic serialization/deserialization framework
-... and 24117 crates more (use --limit N to see more)
+... and 24155 crates more (use --limit N to see more)
 note: to learn more about a package, run `cargo info <name>`
 CARGO_PLATFORM_CA_DEFAULT_OK
 /data/local/tmp/rustup-patch/interoperability/rustup-home/toolchains/stable-armv7-unknown-linux-ohos/bin/rustc
@@ -111,15 +112,15 @@ info: override toolchain for /data/local/tmp/rustup-patch/interoperability/fixtu
 stable-armv7-unknown-linux-ohos (directory override for '/data/local/tmp/rustup-patch/interoperability/fixture')
    Compiling ohos-native-fixture v0.1.0 (/data/local/tmp/rustup-patch/interoperability/fixture)
    Compiling ohos-native-macro v0.1.0 (/data/local/tmp/rustup-patch/interoperability/fixture/macro)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 21.03s
-     Running unittests src/lib.rs (target/debug/deps/ohos_native_fixture-f3d4817fc44061b4)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 34.12s
+     Running unittests src/lib.rs (target/debug/deps/ohos_native_fixture-ad6019b5037feb3a)
 
 running 1 test
 test answer_is_generated ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
 
-     Running unittests src/main.rs (target/debug/deps/ohos_native_fixture-dc67d1be0276cd01)
+     Running unittests src/main.rs (target/debug/deps/ohos_native_fixture-79a3e6b87e16a146)
 
 running 0 tests
 
@@ -130,18 +131,18 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 1 test
 test src/lib.rs - answer (line 3) ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
 
-all doctests ran in 7.06s; merged doctests compilation took 6.86s
+all doctests ran in 13.46s; merged doctests compilation took 13.24s
    Compiling ohos-native-fixture v0.1.0 (/data/local/tmp/rustup-patch/interoperability/fixture)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.90s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.41s
      Running `target/debug/ohos-native-fixture`
 OHOS_CARGO_BUILD_SCRIPT_PROC_MACRO_OK
    Compiling ohos-native-fixture v0.1.0 (/data/local/tmp/rustup-patch/interoperability/fixture)
    Compiling ohos-native-macro v0.1.0 (/data/local/tmp/rustup-patch/interoperability/fixture/macro)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.36s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.15s
  Documenting ohos-native-fixture v0.1.0 (/data/local/tmp/rustup-patch/interoperability/fixture)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.93s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.33s
    Generated /data/local/tmp/rustup-patch/interoperability/fixture/target/doc/ohos_native_fixture/index.html
 info: override toolchain for '/data/local/tmp/rustup-patch/interoperability/fixture' removed
 info: uninstalling toolchain linked

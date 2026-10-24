@@ -3,12 +3,12 @@
   "scope": "native rustup install, host detection, proxies, settings, completions, missing-toolchain error, official HTTPS self-update check",
   "arch": "x86_64",
   "triple": "x86_64-unknown-linux-ohos",
-  "archive_sha256": "43b46d4bbf9186ab80c17d0f3c23793d14fc7ae77d26b67dce06a3e7baf950f8",
-  "binary_sha256": "db8c4a548ef1d859c920025dd1078000b211ee02066c823882dd47c82edddfea",
-  "patch_sha256": "ee616de896e92a0760cd388df4b6bfd9654b51b47467ea9e4d28250418dfa00d",
+  "archive_sha256": "7e3d7ba39613560ff867527874314e27158fcb7bd05cc5960aa87ca566058645",
+  "binary_sha256": "ef4f42ca1f7847c2e5b3d3ad9240b916a19b7e41a2e39d0c7ef8fb37558f09cd",
+  "patch_sha256": "2c1700762c06de180448e1f44aa870c58359f8b1def631f2813e9652df1bd049",
   "signer_sha256": "0f69c8bf60d08dd6c7b66d80b0b8d1df3f0513f092cd01119fd6d71b3764d711",
   "qemu": {
-    "pid": 31855,
+    "pid": 56209,
     "port": 5593,
     "server": 18791,
     "hdc": "/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/toolchains/hdc",
@@ -18,7 +18,7 @@
     "memory_mib": 3072,
     "power_policy": "powermgr stopped during headless Rust tests"
   },
-  "log_sha256": "dbce71e339d65c4a072bf6a9fb2fa644a7a20fda55dcf5e8d5083737b13d7489",
-  "tested_at": "2026-10-23T15:53:31.700367+00:00",
+  "log_sha256": "a52dd49b48b71b3e8f141b87b3c846a86c9512720aad033fa9fa05fdeb516381",
+  "tested_at": "2026-10-24T02:21:10.223381+00:00",
   "https_proxy": "http://10.0.2.2:18892"
 }

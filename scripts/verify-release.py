@@ -81,6 +81,51 @@ for arch, triple in manage.TARGETS.items():
                 assert report["mirror_info_sha256"] == manage.digest(
                     r.parent / "rust-patch/dist/rust-dist-1.99.1/MIRROR-INFO.json"
                 )
+        sources = ["plain", "official"] if arch == "arm64" else ["plain"]
+        for source in sources:
+            case = f"{arch}-stock-{source}"
+            stock = json.loads((r / "docs/test-results" / (case + ".json")).read_text())
+            assert stock["status"] == "passed"
+            assert stock["archive_sha256"] == manage.digest(archive)
+            assert stock["patch_sha256"] == manage.digest(manage.PATCH)
+            assert stock["test_script_sha256"] == manage.digest(
+                r / "scripts/test-stock-toolchain.py"
+            )
+            assert stock["sdk_fixture_sha256"] == manage.digest(
+                r / f".work/test-sdk/sdk-{arch}.tar.gz"
+            )
+            assert stock["log_sha256"] == manage.digest(
+                r / "docs/test-results" / (case + ".log")
+            )
+            assert stock["evidence_sha256"] == manage.digest(
+                r / ".work" / case / "evidence.tar.gz"
+            )
+            assert stock["project_fixture_sha256"] == manage.digest(
+                r / ".work" / case / "fixture.tar.gz"
+            )
+            assert stock["toolchain_helper_files_present"] is False
+            assert len(stock["unsigned_controls"]) == 2
+            assert len(stock["signed_files"]) >= 20
+            if source == "plain":
+                assert stock["doctest_self_signing"] is True
+                assert stock["plain_components_sha256"] == manage.digest(
+                    r / ".work/plain-mirror/PLAIN-COMPONENTS.json"
+                )
+            else:
+                assert stock["cross_std_targets"] is True
+        if arch == "arm64":
+            offline = json.loads(
+                (r / "docs/test-results/arm64-file-mirror.json").read_text()
+            )
+            assert offline["status"] == "passed"
+            assert offline["archive_sha256"] == manage.digest(archive)
+            assert offline["patch_sha256"] == manage.digest(manage.PATCH)
+            assert offline["mirror_info_sha256"] == manage.digest(
+                r.parent / "rust-patch/dist/rust-dist-1.99.1/MIRROR-INFO.json"
+            )
+            assert offline["log_sha256"] == manage.digest(
+                r / "docs/test-results/arm64-file-mirror.log"
+            )
     results.append(
         dict(
             arch=arch,

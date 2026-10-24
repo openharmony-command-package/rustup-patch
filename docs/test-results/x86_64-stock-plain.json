@@ -1,0 +1,179 @@
+{
+  "status": "passed",
+  "arch": "x86_64",
+  "source": "plain",
+  "source_description": "unaugmented pristine-source compiler/Cargo/std component archives",
+  "toolchain_helper_files_present": false,
+  "archive_sha256": "7e3d7ba39613560ff867527874314e27158fcb7bd05cc5960aa87ca566058645",
+  "patch_sha256": "2c1700762c06de180448e1f44aa870c58359f8b1def631f2813e9652df1bd049",
+  "sdk_fixture_sha256": "9470291eddc4d1e317d4cf2198e1e74a8232a7ad823d84b1d58e5193ef3178b1",
+  "test_script_sha256": "8d403983898f3dd55100188e8b354a2233d2004c144821adf883d018dd77ae24",
+  "project_fixture_sha256": "56557274053f3b7a6ba8aaec836487c53be965342d578c8099ad7fec53493690",
+  "plain_components_sha256": "5af4e8dc5ee92d63fcdb37b6ab7ab8dc38879f95bc7f37e83cb9e4cb63290a49",
+  "signed_files": {
+    "evidence/link-stage/8624d8e31fe6f60d369f1988a0910f33bba1cf2bed5e37020c15710fe09cacd4.elf": {
+      "sha256": "8624d8e31fe6f60d369f1988a0910f33bba1cf2bed5e37020c15710fe09cacd4",
+      "codesign_sha256": "6ae7690b512bcf4840c6b5cf52d68199e3da700f8f0cc84589740c4a0f90f87b",
+      "machine": 62
+    },
+    "evidence/link-stage/6f3a0758376ecd86c803ba463a420c5e1c55783f2d2ad2e3cdd1a83abd27b0a6.elf": {
+      "sha256": "6f3a0758376ecd86c803ba463a420c5e1c55783f2d2ad2e3cdd1a83abd27b0a6",
+      "codesign_sha256": "0e371f6b054e446e8125162c20ad7a9a5cca3b39dba3ac2dfca07a0bd9540029",
+      "machine": 62
+    },
+    "evidence/link-stage/0a3293c769f5f0d23f03b20420416d8477fea83a320f55a84385971700fd9fa0.elf": {
+      "sha256": "0a3293c769f5f0d23f03b20420416d8477fea83a320f55a84385971700fd9fa0",
+      "codesign_sha256": "ec2e1055f15dc41beb77e7e46448f82f2f3749bf9653cf6ef1cdaaae8a2f87a4",
+      "machine": 62
+    },
+    "evidence/link-stage/fcf2b6b2bdf7f23aa3060c74fc050cfc7da14b32359d210f4b1be9bf64dbad7c.elf": {
+      "sha256": "fcf2b6b2bdf7f23aa3060c74fc050cfc7da14b32359d210f4b1be9bf64dbad7c",
+      "codesign_sha256": "129df2aa55ca886ec61a2341328e759e309b95a305dfc9db0731327b711b4252",
+      "machine": 62
+    },
+    "evidence/link-stage/0c0571c8e319c87c2c6f33d4ddd8e6b97143e8f7c4060e61a3a87ea3c6c2afd9.elf": {
+      "sha256": "0c0571c8e319c87c2c6f33d4ddd8e6b97143e8f7c4060e61a3a87ea3c6c2afd9",
+      "codesign_sha256": "c398ed6852deb90bb4eb8163cb33d49346336c4d03ebcd66312a12beffbe82c4",
+      "machine": 62
+    },
+    "evidence/link-stage/b785b9fa2bf12d8c9875ec2bcd911c16ac1e3de4ff19d26a8ccc8a5b208ac626.elf": {
+      "sha256": "b785b9fa2bf12d8c9875ec2bcd911c16ac1e3de4ff19d26a8ccc8a5b208ac626",
+      "codesign_sha256": "182b51eeea53246ded993ba73f3133961e33e27f46d0238cad3b741b9f9649c6",
+      "machine": 62
+    },
+    "evidence/link-stage/ec2f44e7f41fe54227123a9c035f72af562d06d5a32fbc8e6d5fda6d8fb9d2d4.elf": {
+      "sha256": "ec2f44e7f41fe54227123a9c035f72af562d06d5a32fbc8e6d5fda6d8fb9d2d4",
+      "codesign_sha256": "a6f14228e6ecfbc4d3c52d2bb8d9f682a0edab657fa7d28b380b00bf2a6f4ff3",
+      "machine": 62
+    },
+    "evidence/direct": {
+      "sha256": "513a85dee8e403dd914b4b9db1107d0f2625caffac1b1d5e222925580271c51a",
+      "codesign_sha256": "dc377220e026c38b95a635de64240842718fae52045777e788ab1d83c015b84b",
+      "machine": 62
+    },
+    "evidence/response": {
+      "sha256": "da0b4b79ea5aca2b052332038abb6390348186aefee7a8d2f659787c43edf3bb",
+      "codesign_sha256": "86e3b88f0d55e13e9edc6eacf4ae8f0af659af2e1600e88c6cf58ff2f0598676",
+      "machine": 62
+    },
+    "evidence/libanswer.so": {
+      "sha256": "783cf6043b9d4e4566add6855d5f6c812a0fc6b2f7f4059ba1e155f117f62366",
+      "codesign_sha256": "86a3000d8ec1e521a590b596009c338306abe55dbd4a9670613f3ee09a8cb873",
+      "machine": 62
+    },
+    "target/release/ohos-native-fixture": {
+      "sha256": "442ee4266ff8402fcec8405eeda7ae68a7716abd41cc8f040809d3efb99315a9",
+      "codesign_sha256": "3c0710229ab1c0f6e8aed562fb9caa6be3b3cec99bbb48c8e2b2626d4ac2f157",
+      "machine": 62
+    },
+    "target/release/build/ohos-native-fixture-91834ba522ed8f88/build_script_build-91834ba522ed8f88": {
+      "sha256": "1eaa3ff18cb81407a35069df96927299bd3bd663a05a0d3aec549f16c4c533d4",
+      "codesign_sha256": "b8df390fbe4d4abe965993809aeeda351b0388ed424dc7757a68a93b3fe34911",
+      "machine": 62
+    },
+    "target/release/deps/libohos_native_macro-08561cf028de803c.so": {
+      "sha256": "708cc8b9e3e5ece82690973becdfc3d119e2f3df4c84849e7b028e51a989939e",
+      "codesign_sha256": "2c10ae17f02cf1466c8bf03a4624ae2c3267ad3ff390ce2d28d308e1f772cf7c",
+      "machine": 62
+    },
+    "target/debug/ohos-native-fixture": {
+      "sha256": "4b1c03e744de86c912d30b2928953786002cbb59f393f0deffe988b586175dcc",
+      "codesign_sha256": "56692fe7efcab23a47e83353dffa3533d8535d4230359f0ffc08ce994253919c",
+      "machine": 62
+    },
+    "target/debug/build/ohos-native-fixture-87a14386d98747b3/build-script-build": {
+      "sha256": "ec2f44e7f41fe54227123a9c035f72af562d06d5a32fbc8e6d5fda6d8fb9d2d4",
+      "codesign_sha256": "a6f14228e6ecfbc4d3c52d2bb8d9f682a0edab657fa7d28b380b00bf2a6f4ff3",
+      "machine": 62
+    },
+    "target/debug/deps/libohos_native_macro-2ec6b7be30193876.so": {
+      "sha256": "b785b9fa2bf12d8c9875ec2bcd911c16ac1e3de4ff19d26a8ccc8a5b208ac626",
+      "codesign_sha256": "182b51eeea53246ded993ba73f3133961e33e27f46d0238cad3b741b9f9649c6",
+      "machine": 62
+    },
+    "target/debug/deps/ohos_native_fixture-886853223fb6344a": {
+      "sha256": "6f3a0758376ecd86c803ba463a420c5e1c55783f2d2ad2e3cdd1a83abd27b0a6",
+      "codesign_sha256": "0e371f6b054e446e8125162c20ad7a9a5cca3b39dba3ac2dfca07a0bd9540029",
+      "machine": 62
+    },
+    "target/debug/deps/ohos_native_fixture-a2c87517f1671689": {
+      "sha256": "8624d8e31fe6f60d369f1988a0910f33bba1cf2bed5e37020c15710fe09cacd4",
+      "codesign_sha256": "6ae7690b512bcf4840c6b5cf52d68199e3da700f8f0cc84589740c4a0f90f87b",
+      "machine": 62
+    },
+    "target-env/debug/build/ohos-native-fixture-6f6bfd927c78eba2/build-script-build": {
+      "sha256": "defb58b7d798a073614259d4c04d13a6ed03da9a20420208b4d3010dd7c222fc",
+      "codesign_sha256": "9c782d4bcf2462e750bd4f629ee6f98eefd82c2d2fdaa68cfec7935b1f031ea7",
+      "machine": 62
+    },
+    "target-env/debug/deps/libohos_native_macro-86ff249762ef4c83.so": {
+      "sha256": "ac129981673d037c397707f0de9cd94409be469869dd14592a0c5622a453ea83",
+      "codesign_sha256": "785b426bb31bbfc1f1a2f4c4ab9d77fe9b101beb23a1f12c055ac22cb2b5a2f7",
+      "machine": 62
+    },
+    "target-cli/debug/build/ohos-native-fixture-87a14386d98747b3/build-script-build": {
+      "sha256": "4dad6576cd4c6de9615044895df9f1240b56d30fd6e81919f7561732d4d11767",
+      "codesign_sha256": "078918196c9fa810c92b4b32fd408a217c15ed8843acff5181a5a45246495509",
+      "machine": 62
+    },
+    "target-cli/debug/deps/libohos_native_macro-2ec6b7be30193876.so": {
+      "sha256": "6a5dcc978773f7ba17c75fd198ea8a46f7928be888c9cd97867f5d526fd5e8d1",
+      "codesign_sha256": "4efe95aa1bdb689801d308ddd65625c0e7729fa895539d9919b7c92402ecffce",
+      "machine": 62
+    },
+    "target-clippy/debug/build/ohos-native-fixture-9ad99d8d962211d1/build-script-build": {
+      "sha256": "e129badedd42ecddd8f2177449d4ffbdf4a10a718161e36e8a81b574e2dd064b",
+      "codesign_sha256": "c87a27526fc4b5e26910fad4f58ac825d56bf6b8419d6d1282c22c5b534b4137",
+      "machine": 62
+    },
+    "target-clippy/debug/deps/libohos_native_macro-b702bd5cfba42335.so": {
+      "sha256": "6f728098810033340ff7c052f4bc526f6fc167232002441a83204f5a81eb8563",
+      "codesign_sha256": "6cbc3c9b9ff780fec66e9df51e7aaaa85ecb8bacef5d6b943c299977c58f8928",
+      "machine": 62
+    },
+    "cache-target/debug/deps/unsigned_cache_fixture-b58b6f14c7ccfa2d": {
+      "sha256": "83a585c1509a4650146548d6f2ae81680e4eeb893bd690fd17f54b4af16bd259",
+      "codesign_sha256": "57abfe1465283d20c7fc20621768051b65e72511b3c6a62ce3c47e11b04d95bd",
+      "machine": 62
+    },
+    "cache-installed/bin/unsigned-cache-fixture": {
+      "sha256": "83a585c1509a4650146548d6f2ae81680e4eeb893bd690fd17f54b4af16bd259",
+      "codesign_sha256": "57abfe1465283d20c7fc20621768051b65e72511b3c6a62ce3c47e11b04d95bd",
+      "machine": 62
+    },
+    "installed-debug/bin/ohos-native-fixture": {
+      "sha256": "4b1c03e744de86c912d30b2928953786002cbb59f393f0deffe988b586175dcc",
+      "codesign_sha256": "56692fe7efcab23a47e83353dffa3533d8535d4230359f0ffc08ce994253919c",
+      "machine": 62
+    },
+    "installed-release/bin/ohos-native-fixture": {
+      "sha256": "442ee4266ff8402fcec8405eeda7ae68a7716abd41cc8f040809d3efb99315a9",
+      "codesign_sha256": "3c0710229ab1c0f6e8aed562fb9caa6be3b3cec99bbb48c8e2b2626d4ac2f157",
+      "machine": 62
+    }
+  },
+  "unsigned_controls": [
+    "evidence/unsigned-cache",
+    "evidence/unsigned-direct"
+  ],
+  "pre_policy_cache_copies": [
+    "cache-target/debug/deps/unsigned_cache_fixture-efc1e236c27561b2"
+  ],
+  "doctest_self_signing": true,
+  "evidence_sha256": "04aeddd3d7badeff7f4034143bc92b30b55c8f74bb825cd6f1e577fedeb7d735",
+  "log_sha256": "85035deb9f5acf402e68a2a1fec6c7de4da2102336a582accae26355f32ebc82",
+  "cross_std_targets": false,
+  "qemu": {
+    "pid": 56209,
+    "port": 5593,
+    "server": 18791,
+    "hdc": "/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/toolchains/hdc",
+    "archive_sha256": "a1173c39b4bd9ae3e46de176867b501af51eff605466811b86d8370caeccd7ca",
+    "profile": "posix",
+    "qmp": "/Volumes/PSSD/rust-patch-work/qemu/x86_64/qmp.sock",
+    "memory_mib": 3072,
+    "power_policy": "powermgr stopped during headless Rust tests"
+  },
+  "tested_at": "2026-10-24T02:20:54.912708+00:00",
+  "scope": "no toolchain helper; Rustup-owned compiler/linker proxies; direct compiler, explicit/linker paths with spaces, compiler argfile; unsigned cache migration; absolute RUSTC; config/env/CLI/workspace wrapper chaining; proc macro/build script/tests; configured and explicit rustdoc with collected doctest ELF when available; debug and stripped-release Cargo install; failed signer cleanup and installed binary preservation; Clippy/fmt; runtime removed on self-uninstall"
+}

@@ -1,6 +1,6 @@
-10-23 23:53:17.620 INFO  - add codesign section success
-10-23 23:53:17.648 INFO  - write code sign data success
-10-23 23:53:17.649 INFO  - sign success
+10-24 18:16:39.450 INFO  - add codesign section success
+10-24 18:16:39.474 INFO  - write code sign data success
+10-24 18:16:39.476 INFO  - sign success
 info: profile set to minimal
 info: default host tuple is aarch64-unknown-linux-ohos
 info: skipping toolchain installation
@@ -39,7 +39,7 @@ cargo:rerun-if-env-changed=CFLAGS_aarch64-unknown-linux-ohos
 CFLAGS_aarch64-unknown-linux-ohos = None
 warn: no default linker (`cc`) was found in your PATH
 warn: many Rust crates require a system C toolchain to build
-rustup 1.29.2 (d8c92c676 2026-10-21) dirty 8 modifications
+rustup 1.29.2 (d8c92c676 2026-10-21) dirty 13 modifications
 info: This is the version for the rustup toolchain manager, not the rustc compiler.
 info: no `rustc` is currently active
 Default host: aarch64-unknown-linux-ohos
@@ -66,4 +66,4 @@ info: checking for self-update (current version: 1.29.2)
   rustup unchanged - 1.29.2
 
 RUSTUP_BASIC_OK
-dfa8cafa4ac4e6c9e4b6e72125dcb5de41b6da23b6918abae2e0db57bf327e89  /data/local/tmp/rustup-patch/cargo-home/bin/rustup
+649885bf753eb54f7d015fba22e2467c5b8085eceecdf92139601c8fa6a522e9  /data/local/tmp/rustup-patch/cargo-home/bin/rustup

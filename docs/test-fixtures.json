@@ -1,0 +1,15 @@
+{
+  "purpose": "external unsigned-output SDK and official ARM64 OpenSSL runtime test provenance",
+  "files": {
+    "independent-sdk/openssl-arm64.log": "fa8d854c7df2e875906aff098aa6913404613d17abde730b5397ef1da4cc198c",
+    "independent-sdk/openssl-arm64.json": "c21ad2230c08bc5e053e38009e4c6e91f817d041307ccada5a9367a54f5ce1b5",
+    "test-sdk/arm64/SDK-FIXTURE.json": "9356c405cfe0e226bafd0ac947b2cdcf62c613bc56fbc7ec89a6bceefd0b791e",
+    "test-sdk/arm64/unsigned-cc.rs": "6e306e58b77b4fe34ed12056a63676a85b621654e303ddd2ac9826c62815902a",
+    "test-sdk/armv7a/SDK-FIXTURE.json": "5bc3fdcc1df355edeaa221127df177206d55e189897f6e0f38a00b07755ca669",
+    "test-sdk/armv7a/unsigned-cc.rs": "6e306e58b77b4fe34ed12056a63676a85b621654e303ddd2ac9826c62815902a",
+    "test-sdk/x86_64/SDK-FIXTURE.json": "b13a29c33d030098fba1d3d6c5aa0567cecc6b5dc19aa0c45711fccabddced41",
+    "test-sdk/x86_64/unsigned-cc.rs": "6e306e58b77b4fe34ed12056a63676a85b621654e303ddd2ac9826c62815902a",
+    "plain-mirror/PLAIN-COMPONENTS.json": "5af4e8dc5ee92d63fcdb37b6ab7ab8dc38879f95bc7f37e83cb9e4cb63290a49"
+  },
+  "archive_sha256": "1769700fbba208f8267a1fd6559e49580787dc0b3626a390934f47399a996eb1"
+}

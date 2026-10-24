@@ -10,13 +10,13 @@
     "commit": "d8c92c6765f85625b20482e165066bf1e98e7297",
     "checked_at": "2026-10-23"
   },
-  "patch_sha256": "ee616de896e92a0760cd388df4b6bfd9654b51b47467ea9e4d28250418dfa00d",
-  "archive_sha256": "964a8b16876531a8350a18692d3f85e90d4ddfa2102d33dfeec0a4e0f629ca81",
-  "unsigned_fixture_sha256": "8b7452e81b6608e6d2ebbb5acf8cda99a18820563b6aa9180ef57c220f7d7cae",
-  "log_sha256": "978eaba3657aaf4d57e43d1bd41ff95deddb26570f1188209e39734eca6d39d7",
-  "tested_at": "2026-10-23T15:53:19.087134+00:00",
+  "patch_sha256": "2c1700762c06de180448e1f44aa870c58359f8b1def631f2813e9652df1bd049",
+  "archive_sha256": "0ca69200afadd102c9e2ac0b00bce25d9b96d9a206283a7722fc7b6d853e3982",
+  "unsigned_fixture_sha256": "663e91e1517e02391b9e6f40abd4e1f60626f620fb54012bf17b85e1e85b1287",
+  "log_sha256": "1566db270897f91f8a20af67d6edf43da3f8f6c6ba4563c89f6c72e1a2a13b69",
+  "tested_at": "2026-10-24T02:16:40.223347+00:00",
   "qemu": {
-    "pid": 10549,
+    "pid": 26731,
     "port": 5591,
     "server": 18791,
     "hdc": "/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/toolchains/hdc",
@@ -24,7 +24,7 @@
     "profile": "stock",
     "qmp": "/Volumes/PSSD/rust-patch-work/qemu/arm64/qmp.sock",
     "memory_mib": 6144,
-    "server_pid": 10550,
+    "server_pid": 26732,
     "power_policy": "powermgr stopped during headless Rust tests"
   }
 }
