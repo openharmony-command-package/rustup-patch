@@ -14,7 +14,7 @@ c = SimpleNamespace(arch=a.arch, work=(r.parent / "rust-patch/.work/qemu").resol
 state = qemu.load(c)
 qemu.hdc(c, "tconn", f"127.0.0.1:{c.port}", target=False)
 g = "/data/local/tmp/rustup-patch"
-version = "1.29.2+ohos-fixture"
+version = f"{manage.VERSION}+ohos-fixture"
 remote = g + f"/update-fixture/archive/{version}/{t}"
 qemu.shell(c, f"mkdir -p {remote}")
 qemu.hdc(c, "file", "send", r / f".work/build/{t}/release/rustup-init", remote + "/rustup-init")
@@ -53,7 +53,7 @@ report = dict(
     fixture_version=version,
     upstream=manage.LOCK["upstream"],
     patch_sha256=manage.digest(manage.PATCH),
-    archive_sha256=manage.digest(r / "dist" / f"rustup-1.29.2-openharmony-{a.arch}.tar.gz"),
+    archive_sha256=manage.digest(r / "dist" / f"rustup-{manage.VERSION}-openharmony-{a.arch}.tar.gz"),
     unsigned_fixture_sha256=manage.digest(r / f".work/build/{t}/release/rustup-init"),
     log_sha256=manage.digest(log),
     tested_at=datetime.now(timezone.utc).isoformat(),

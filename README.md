@@ -2,7 +2,7 @@
 
 English | [简体中文](README.zh-CN.md)
 
-Reusable patches, packaging scripts, and native validation evidence for running **rustup 1.29.2** on OpenHarmony (`arm64`, `armv7a`, and `x86_64`). Upstream Rustup commit, OpenHarmony SDK, and pinned QEMU test images are recorded in [manifest.json](manifest.json).
+Reusable patches, packaging scripts, and native validation evidence for running **rustup 1.29.3** on OpenHarmony (`arm64`, `armv7a`, and `x86_64`). Upstream Rustup commit, OpenHarmony SDK, and pinned QEMU test images are recorded in [manifest.json](manifest.json).
 
 ## What this repository adds
 
@@ -19,11 +19,11 @@ Reusable patches, packaging scripts, and native validation evidence for running 
 | `armv7a` | `armv7-unknown-linux-ohos` | `/lib/ld-musl-arm.so.1` |
 | `x86_64` | `x86_64-unknown-linux-ohos` | `/lib/ld-musl-x86_64.so.1` |
 
-The patch ([patches/rustup-ohos-1.29.2.patch](patches/rustup-ohos-1.29.2.patch)) applies cleanly to the pinned upstream commit (`d8c92c6765f85625b20482e165066bf1e98e7297`). Local build outputs under `dist/` and `.work/` are excluded from Git.
+The patch ([patches/rustup-ohos-1.29.3.patch](patches/rustup-ohos-1.29.3.patch)) applies cleanly to the pinned upstream commit (`edbc831cec44dc2858a4a4dce768c74361d027dc`). Local build outputs under `dist/` and `.work/` are excluded from Git.
 
 ## Quick start on OpenHarmony
 
-Extract the archive matching your device architecture (`rustup-1.29.2-openharmony-<arch>.tar.gz`), provide a native OpenHarmony `binary-sign-tool` binary, and configure writable `HOME`, `CARGO_HOME`, `RUSTUP_HOME`, and `TMPDIR` directories:
+Extract the archive matching your device architecture (`rustup-1.29.3-openharmony-<arch>.tar.gz`), provide a native OpenHarmony `binary-sign-tool` binary, and configure writable `HOME`, `CARGO_HOME`, `RUSTUP_HOME`, and `TMPDIR` directories:
 
 ```sh
 export HOME=/data/local/tmp/rust-home
@@ -33,7 +33,7 @@ export TMPDIR="$HOME/tmp"
 export BINARY_SIGN_TOOL=/data/local/tmp/binary-sign-tool
 mkdir -p "$HOME" "$TMPDIR"
 
-sh rustup-1.29.2-openharmony-arm64/install-ohos.sh \
+sh rustup-1.29.3-openharmony-arm64/install-ohos.sh \
   -y --no-modify-path --default-toolchain none
 export PATH="$CARGO_HOME/bin:$PATH"
 rustup show

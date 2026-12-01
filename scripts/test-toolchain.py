@@ -34,7 +34,7 @@ cd interoperability
 export HOME="$PWD/home" CARGO_HOME="$PWD/cargo-home" RUSTUP_HOME="$PWD/rustup-home" TMPDIR="$PWD/tmp"
 export BINARY_SIGN_TOOL={g}/binary-sign-tool RUSTUP_DIST_SERVER={a.dist_server} RUSTUP_UPDATE_ROOT={a.dist_server}/rustup
 export CARGO_TERM_COLOR=never CARGO_BUILD_JOBS=2
-sh {g}/install/rustup-1.29.2-openharmony-{a.arch}/install-ohos.sh -y --no-modify-path --default-toolchain none --profile minimal
+sh {g}/install/rustup-{manage.VERSION}-openharmony-{a.arch}/install-ohos.sh -y --no-modify-path --default-toolchain none --profile minimal
 export PATH="$CARGO_HOME/bin:/system/bin:/bin"
 rustup toolchain install stable --profile minimal --no-self-update
 rustup default stable
@@ -108,7 +108,7 @@ report = dict(
     arch=a.arch,
     scope="real native Rust dist install, default/proxies, transactional component signing failure, component add/remove, all OHOS std targets, versioned/custom toolchains, override, native Cargo/proc-macro/build-script/rustdoc/fmt/Clippy/analyzer, update, isolated self-uninstall",
     archive_sha256=manage.digest(
-        r / "dist" / f"rustup-1.29.2-openharmony-{a.arch}.tar.gz"
+        r / "dist" / f"rustup-{manage.VERSION}-openharmony-{a.arch}.tar.gz"
     ),
     patch_sha256=manage.digest(manage.PATCH),
     mirror_info_sha256=manage.digest(

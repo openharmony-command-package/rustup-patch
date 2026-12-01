@@ -49,7 +49,7 @@ g = "/data/local/tmp/rustup-stock/" + case
 sdk_parent = "/data/local/tmp/rustup-test-sdk-" + a.arch
 sdk = sdk_parent + "/sdk"
 qemu.shell(c, f"mkdir -p {g} {sdk_parent}")
-archive = r / "dist" / f"rustup-1.29.2-openharmony-{a.arch}.tar.gz"
+archive = r / "dist" / f"rustup-{manage.VERSION}-openharmony-{a.arch}.tar.gz"
 qemu.hdc(c, "file", "send", archive, g + "/rustup.tar.gz")
 qemu.hdc(c, "file", "send", fixture, g + "/fixture.tar.gz")
 sdk_archive = r / ".work/test-sdk" / f"sdk-{a.arch}.tar.gz"
@@ -126,7 +126,7 @@ tar -xzf fixture.tar.gz
 export HOME="$root/home" CARGO_HOME="$root/cargo-home" RUSTUP_HOME="$root/rustup-home" TMPDIR="$root/tmp"
 export PATH="{sdk}/bin:/system/bin:/bin" LD_LIBRARY_PATH="{sdk}/lib" BINARY_SIGN_TOOL=/data/local/tmp/rustup-patch/binary-sign-tool
 export RUSTUP_DIST_SERVER={dist} CARGO_TERM_COLOR=never CARGO_BUILD_JOBS=2
-sh rustup-1.29.2-openharmony-{a.arch}/install-ohos.sh -y --no-modify-path --default-toolchain none --profile minimal
+sh rustup-{manage.VERSION}-openharmony-{a.arch}/install-ohos.sh -y --no-modify-path --default-toolchain none --profile minimal
 export PATH="$CARGO_HOME/bin:$PATH"
 rustup toolchain install 1.99.1 --profile minimal --no-self-update
 rustup default 1.99.1

@@ -9,7 +9,7 @@ Runtime usage is documented in [README.md](README.md). Source preparation, build
 | Path | Contents |
 |---|---|
 | `manifest.json` | Pinned upstream rustup commit, OpenHarmony SDK, target triples, and QEMU image checksums |
-| `patches/` | Reusable `rustup-ohos-1.29.2.patch` and its SHA-256 checksum file |
+| `patches/` | Reusable `rustup-ohos-1.29.3.patch` and its SHA-256 checksum file |
 | `runtime/` | On-device installation wrapper (`install-ohos.sh`) bundled into release archives |
 | `scripts/` | Build, packaging, C/C++ wrapper, patch verification, and QEMU validation scripts |
 | `docs/` | Bilingual guides, tool versions, release snapshots, build logs, test fixtures, and device test results |
@@ -17,12 +17,12 @@ Runtime usage is documented in [README.md](README.md). Source preparation, build
 
 ## Modifying the patch
 
-1. Run `python3 scripts/manage.py prepare` to clone the pinned upstream commit and apply `patches/rustup-ohos-1.29.2.patch`.
+1. Run `python3 scripts/manage.py prepare` to clone the pinned upstream commit and apply `patches/rustup-ohos-1.29.3.patch`.
 2. Edit files in `.work/upstream/rustup/`.
 3. Export the updated binary diff and checksum:
    ```sh
-   git -C .work/upstream/rustup diff --binary > patches/rustup-ohos-1.29.2.patch
-   (cd patches && shasum -a 256 rustup-ohos-1.29.2.patch > rustup-ohos-1.29.2.patch.sha256)
+   git -C .work/upstream/rustup diff --binary > patches/rustup-ohos-1.29.3.patch
+   (cd patches && shasum -a 256 rustup-ohos-1.29.3.patch > rustup-ohos-1.29.3.patch.sha256)
    ```
    Update [manifest.json](manifest.json) if the upstream version, SDK, or QEMU pins change.
 4. Verify clean-checkout patch replay with `python3 scripts/check-patch.py`.
@@ -30,7 +30,7 @@ Runtime usage is documented in [README.md](README.md). Source preparation, build
 
 ## Preserving validation provenance
 
-- Do **not** modify `patches/rustup-ohos-1.29.2.patch`, `runtime/install-ohos.sh`, `manifest.json`, `scripts/test-stock-toolchain.py`, or any committed file under `docs/test-results/`, `docs/build-logs.*`, or `docs/test-fixtures.*` unless you are refreshing the full build and validation suite together.
+- Do **not** modify `patches/rustup-ohos-1.29.3.patch`, `runtime/install-ohos.sh`, `manifest.json`, `scripts/test-stock-toolchain.py`, or any committed file under `docs/test-results/`, `docs/build-logs.*`, or `docs/test-fixtures.*` unless you are refreshing the full build and validation suite together.
 - `scripts/verify-release.py --require-tests` strictly enforces SHA-256 consistency across the patch, compiled binaries, packaged archives, test fixtures, test scripts, and test reports.
 - Keep `.work/`, `dist/`, and `artifacts/` out of Git. Binary archives are published as separate release assets rather than committed to the repository.
 - Keep English and Simplified Chinese documentation (`README*.md`, `CONTRIBUTING*.md`, `docs/BUILD*.md`, `docs/AUTO-SIGNING*.md`, `docs/VALIDATION*.md`) synchronized.

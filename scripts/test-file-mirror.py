@@ -42,7 +42,7 @@ export HOME="$PWD/home" CARGO_HOME="$PWD/cargo-home" RUSTUP_HOME="$PWD/rustup-ho
 export BINARY_SIGN_TOOL={g}/binary-sign-tool CARGO_TERM_COLOR=never
 mkdir -p "$HOME" "$TMPDIR"
 unset HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy SSL_CERT_FILE SSL_CERT_DIR
-sh {g}/install/rustup-1.29.2-openharmony-{a.arch}/install-ohos.sh -y --no-modify-path --default-toolchain stable --profile minimal
+sh {g}/install/rustup-{manage.VERSION}-openharmony-{a.arch}/install-ohos.sh -y --no-modify-path --default-toolchain stable --profile minimal
 export PATH="$CARGO_HOME/bin:/system/bin:/bin"
 rustc -Vv
 cargo -V
@@ -66,7 +66,7 @@ report = dict(
     arch=a.arch,
     scope="native configure-mirror.sh, file:// minimal installer with default stable, no network proxy, native compile/run, isolated self-uninstall",
     archive_sha256=manage.digest(
-        r / "dist" / f"rustup-1.29.2-openharmony-{a.arch}.tar.gz"
+        r / "dist" / f"rustup-{manage.VERSION}-openharmony-{a.arch}.tar.gz"
     ),
     patch_sha256=manage.digest(manage.PATCH),
     mirror_info_sha256=manage.digest(mirror / "MIRROR-INFO.json"),

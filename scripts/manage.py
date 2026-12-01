@@ -11,8 +11,9 @@ import tarfile
 
 ROOT = Path(__file__).resolve().parent.parent
 LOCK = json.loads((ROOT / "manifest.json").read_text())
+VERSION = LOCK["upstream"]["version"]
 SOURCE = ROOT / ".work/upstream/rustup"
-PATCH = ROOT / "patches/rustup-ohos-1.29.2.patch"
+PATCH = ROOT / f"patches/rustup-ohos-{VERSION}.patch"
 TARGETS = {x["name"]: x["triple"] for x in LOCK["targets"]}
 
 
@@ -82,8 +83,16 @@ def build(arch, jobs):
     patch_hash = digest(PATCH)
     triple = TARGETS[arch]
     sdk = sdk_root()
+    cargo_bin = subprocess.check_output(
+        ["rustup", "which", "--toolchain", "1.99.1", "cargo"], text=True
+    ).strip()
+    rustc_bin = subprocess.check_output(
+        ["rustup", "which", "--toolchain", "1.99.1", "rustc"], text=True
+    ).strip()
     environment = dict(os.environ)
     for key in (
+        "CARGO",
+        "RUSTC",
         "RUSTFLAGS",
         "CARGO_ENCODED_RUSTFLAGS",
         "RUSTC_WRAPPER",
@@ -96,6 +105,11 @@ def build(arch, jobs):
     underscored = triple.replace("-", "_")
     environment.update(
         {
+            "CARGO": cargo_bin,
+            "RUSTC": rustc_bin,
+            "PATH": str(Path(cargo_bin).parent)
+            + os.pathsep
+            + environment.get("PATH", ""),
             "CARGO_TARGET_DIR": str(ROOT / ".work/build"),
             "CARGO_TARGET_"
             + underscored.upper()
@@ -106,8 +120,7 @@ def build(arch, jobs):
         }
     )
     command = [
-        "cargo",
-        "+1.99.1",
+        cargo_bin,
         "build",
         "--locked",
         "--release",
@@ -141,7 +154,7 @@ def build(arch, jobs):
         binary_sha256=digest(binary),
         command=command,
         sdk=LOCK["sdk"],
-        compiler=subprocess.check_output(["rustc", "+1.99.1", "-Vv"], text=True),
+        compiler=subprocess.check_output([rustc_bin, "-Vv"], text=True),
         built_at=datetime.now(timezone.utc).isoformat(),
         build_log_sha256=digest(log),
     )

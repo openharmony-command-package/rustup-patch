@@ -1,8 +1,8 @@
 diff --git a/Cargo.lock b/Cargo.lock
-index eec3974..e3e4124 100644
+index f620008..fe02525 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
-@@ -2127,8 +2127,10 @@ dependencies = [
+@@ -2194,8 +2194,10 @@ dependencies = [
   "scopeguard",
   "semver",
   "serde",
@@ -14,7 +14,7 @@ index eec3974..e3e4124 100644
   "strsim",
   "tar",
 diff --git a/Cargo.toml b/Cargo.toml
-index 23a30d2..9069b47 100644
+index 46f6fbc..84fc6a2 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
 @@ -88,6 +88,7 @@ same-file = "1"
@@ -25,7 +25,7 @@ index 23a30d2..9069b47 100644
  sharded-slab = "0.1.1"
  strsim = "0.11"
  tar = "0.4.26"
-@@ -110,6 +111,7 @@ zstd = { version = "0.13", default-features = false }
+@@ -110,6 +111,7 @@ zstd = { version = "0.14", default-features = false }
  # test only (depends on `test` feature)
  snapbox = { version = "1", features = ["term-svg"], optional = true }
  walkdir = { version = "2", optional = true }
@@ -34,7 +34,7 @@ index 23a30d2..9069b47 100644
  [target."cfg(windows)".dependencies]
  scopeguard = "1"
 diff --git a/rustup-init.sh b/rustup-init.sh
-index fbfdca9..0458414 100755
+index a9ecfea..b7386b9 100755
 --- a/rustup-init.sh
 +++ b/rustup-init.sh
 @@ -173,6 +173,11 @@ main() {

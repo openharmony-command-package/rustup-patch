@@ -15,7 +15,7 @@ r = manage.ROOT
 c = SimpleNamespace(arch=a.arch, work=(r.parent / "rust-patch/.work/qemu").resolve())
 state = qemu.load(c)
 qemu.hdc(c, "tconn", f"127.0.0.1:{c.port}", target=False)
-name = f"rustup-1.29.2-openharmony-{a.arch}"
+name = f"rustup-{manage.VERSION}-openharmony-{a.arch}"
 archive = r / "dist" / (name + ".tar.gz")
 guest = "/data/local/tmp/rustup-patch"
 qemu.shell(c, f"mkdir -p {guest}/install {guest}/home {guest}/tmp")

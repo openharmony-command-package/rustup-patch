@@ -1,13 +1,13 @@
 {
-  "checked_at": "2026-10-23T16:01:32.997011+00:00",
+  "checked_at": "2026-12-01T14:54:53.042850+00:00",
   "rust": {
-    "version": "1.99.1",
+    "version": "1.100.1",
     "url": "https://static.rust-lang.org/dist/channel-rust-stable.toml",
-    "manifest_sha256": "fb152be80975c194aa5fc684b2aec3a6e14e2b855efe2faa4e5f8ae6e590f463"
+    "manifest_sha256": "5b7037aed7436905b9c8ebc5af92554df9e045408a294a8f08f216ff7687d273"
   },
   "rustup": {
-    "version": "1.29.2",
+    "version": "1.29.3",
     "url": "https://static.rust-lang.org/rustup/release-stable.toml",
-    "manifest_sha256": "d6d9c15e4e0c252a4a391596e319636ac8231180e7156b6acd1184457c4a772d"
+    "manifest_sha256": "05c8e3276d2e6fbf05f434c52acbc7255f084a3fb09bd32f2926edec7fb9cffe"
   }
 }

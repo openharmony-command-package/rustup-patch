@@ -2,7 +2,7 @@
 
 [English](README.md) | 简体中文
 
-以 **rustup 1.29.2** 为基线的 OpenHarmony 原生适配仓库，支持 `arm64`、`armv7a` 和 `x86_64`。官方源码提交、补丁、OpenHarmony SDK 和测试系统版本记录在 [manifest.json](manifest.json)。
+以 **rustup 1.29.3** 为基线的 OpenHarmony 原生适配仓库，支持 `arm64`、`armv7a` 和 `x86_64`。官方源码提交、补丁、OpenHarmony SDK 和测试系统版本记录在 [manifest.json](manifest.json)。
 
 ## 仓库新增能力
 
@@ -19,11 +19,11 @@
 | `armv7a` | `armv7-unknown-linux-ohos` | `/lib/ld-musl-arm.so.1` |
 | `x86_64` | `x86_64-unknown-linux-ohos` | `/lib/ld-musl-x86_64.so.1` |
 
-补丁（[patches/rustup-ohos-1.29.2.patch](patches/rustup-ohos-1.29.2.patch)）可干净应用到官方固定提交 `d8c92c6765f85625b20482e165066bf1e98e7297`。本地构建产物 `dist/` 与工作目录 `.work/` 已通过 `.gitignore` 排除。
+补丁（[patches/rustup-ohos-1.29.3.patch](patches/rustup-ohos-1.29.3.patch)）可干净应用到官方固定提交 `edbc831cec44dc2858a4a4dce768c74361d027dc`。本地构建产物 `dist/` 与工作目录 `.work/` 已通过 `.gitignore` 排除。
 
 ## 在 OpenHarmony 设备上安装与使用
 
-在设备上解压对应架构的归档包（`rustup-1.29.2-openharmony-<arch>.tar.gz`），准备同架构的 OpenHarmony `binary-sign-tool`，并设置可写的 `HOME`、`CARGO_HOME`、`RUSTUP_HOME` 和 `TMPDIR` 后执行安装：
+在设备上解压对应架构的归档包（`rustup-1.29.3-openharmony-<arch>.tar.gz`），准备同架构的 OpenHarmony `binary-sign-tool`，并设置可写的 `HOME`、`CARGO_HOME`、`RUSTUP_HOME` 和 `TMPDIR` 后执行安装：
 
 ```sh
 export HOME=/data/local/tmp/rust-home
@@ -33,7 +33,7 @@ export TMPDIR="$HOME/tmp"
 export BINARY_SIGN_TOOL=/data/local/tmp/binary-sign-tool
 mkdir -p "$HOME" "$TMPDIR"
 
-sh rustup-1.29.2-openharmony-arm64/install-ohos.sh \
+sh rustup-1.29.3-openharmony-arm64/install-ohos.sh \
   -y --no-modify-path --default-toolchain none
 export PATH="$CARGO_HOME/bin:$PATH"
 rustup show

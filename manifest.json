@@ -2,10 +2,10 @@
   "schema_version": 1,
   "upstream": {
     "repository": "https://github.com/rust-lang/rustup.git",
-    "version": "1.29.2",
-    "tag": "1.29.2",
-    "commit": "d8c92c6765f85625b20482e165066bf1e98e7297",
-    "checked_at": "2026-10-23"
+    "version": "1.29.3",
+    "tag": "1.29.3",
+    "commit": "edbc831cec44dc2858a4a4dce768c74361d027dc",
+    "checked_at": "2026-12-01"
   },
   "sdk": {
     "version": "26.0.0.105",

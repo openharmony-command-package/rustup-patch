@@ -42,7 +42,7 @@ report = dict(
     certificate_sha256=manage.digest(cert),
     leaf_certificate_sha256=manage.digest(leaf),
     archive_sha256=manage.digest(
-        r / "dist" / f"rustup-1.29.2-openharmony-{a.arch}.tar.gz"
+        r / "dist" / f"rustup-{manage.VERSION}-openharmony-{a.arch}.tar.gz"
     ),
     patch_sha256=manage.digest(manage.PATCH),
     log_sha256=manage.digest(log),

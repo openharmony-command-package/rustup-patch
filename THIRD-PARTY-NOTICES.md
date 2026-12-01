@@ -4,7 +4,7 @@ This repository contains patches, build/packaging scripts, documentation, and va
 
 ## Upstream and original license
 
-- **rustup (`1.29.2`)**: Upstream repository <https://github.com/rust-lang/rustup.git>, pinned at tag `1.29.2` (commit `d8c92c6765f85625b20482e165066bf1e98e7297`) in [manifest.json](manifest.json). Dual-licensed under the MIT License and Apache License, Version 2.0; see [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
+- **rustup (`1.29.3`)**: Upstream repository <https://github.com/rust-lang/rustup.git>, pinned at tag `1.29.3` (commit `edbc831cec44dc2858a4a4dce768c74361d027dc`) in [manifest.json](manifest.json). Dual-licensed under the MIT License and Apache License, Version 2.0; see [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
 - **Original repository additions**: The build, verification, and QEMU automation scripts, packaging wrappers, documentation, and patch maintenance tooling in this repository are maintained by `richerfu` and the `openharmony-command-package` contributors under the same MIT / Apache-2.0 dual license ([LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE)).
 
 ## External build and validation dependencies (not redistributed)

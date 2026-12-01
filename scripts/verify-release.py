@@ -40,7 +40,7 @@ expected = {
 }
 results = []
 for arch, triple in manage.TARGETS.items():
-    name = f"rustup-1.29.2-openharmony-{arch}"
+    name = f"rustup-{manage.VERSION}-openharmony-{arch}"
     prefix = r / ".work/products" / name
     archive = r / "dist" / (name + ".tar.gz")
     record = json.loads((prefix / "BUILD-INFO.json").read_text())
