@@ -2,10 +2,29 @@
 import argparse
 import hashlib
 import json
+import os
+import shutil
 import subprocess
 import tarfile
 from pathlib import Path
 import manage
+
+
+def find_llvm_readelf():
+    """Locate llvm-readelf from host LLVM, PATH, or the pinned OHOS SDK."""
+    host_llvm = os.environ.get("OHOS_HOST_LLVM")
+    if host_llvm:
+        candidate = Path(host_llvm) / "bin/llvm-readelf"
+        if candidate.is_file():
+            return candidate
+    homebrew = Path("/opt/homebrew/opt/llvm/bin/llvm-readelf")
+    if homebrew.is_file():
+        return homebrew
+    from_path = shutil.which("llvm-readelf")
+    if from_path:
+        return Path(from_path)
+    return manage.sdk_root() / "llvm/bin/llvm-readelf"
+
 
 p = argparse.ArgumentParser()
 p.add_argument("--require-tests", action="store_true")
@@ -13,6 +32,7 @@ a = p.parse_args()
 r = manage.ROOT
 manage.source_check()
 manage.sdk_root()
+llvm_readelf = find_llvm_readelf()
 expected = {
     "arm64": (2, 183, "/lib/ld-musl-aarch64.so.1"),
     "armv7a": (1, 40, "/lib/ld-musl-arm.so.1"),
@@ -46,7 +66,7 @@ for arch, triple in manage.TARGETS.items():
         assert not int.from_bytes(header[36:40], "little") & 0x400
     elf = subprocess.check_output(
         [
-            "/opt/homebrew/opt/llvm/bin/llvm-readelf",
+            str(llvm_readelf),
             "-l",
             "-d",
             "--version-info",

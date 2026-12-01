@@ -66,7 +66,7 @@ def prepare():
                 "1",
                 "--branch",
                 LOCK["upstream"]["tag"],
-                "git@github.com:rust-lang/rustup.git",
+                LOCK["upstream"]["repository"],
                 SOURCE,
             ],
             check=True,

@@ -1,36 +1,61 @@
-rustup 1.29.2 的 OpenHarmony 原生适配仓库，支持 arm64、armv7a、x86_64。官方源码提交、补丁、SDK 和测试系统版本记录在 `manifest.json`。补丁修正 OHOS 主机识别、安装与自更新的 ELF 签名、证书目录、空 passwd 主目录判断，并提供独立于 Rust 工具链的编译和签名代理。
+# Rustup OHOS Patch
 
-在 OHOS 上，rustup 将签名代理保存在 `$RUSTUP_HOME/ohos-linker-v1/`，代理链接到 rustup 自己。通过 rustup 安装的官方或自建 Rust 工具链不需要包含 `ohos-linker`、`cc` 或私有 SDK。rustc / Cargo 生成的程序、共享库、构建脚本、过程宏、测试及 `cargo install` 的最终文件在真实链接成功后自动自签名；签名失败会中止构建并清理新输出。
+English | [简体中文](README.zh-CN.md)
 
-`rustup target add` 只安装目标标准库，真实链接器和系统库仍需由 OHOS SDK 提供。Cargo 的 `[target.<triple>].linker`、rustc 的 `-C linker=...` 会被保留；也可以设置 `RUSTUP_OHOS_LINKER=/path/to/ohos-clang-wrapper`，未配置时使用 PATH 中的 `cc`。代理保持原链接器的文件名和参数，支持 Clang/cc 和直接调用 rust-lld 的方式。包含 C/C++ 源码的 crate 还需设置对应的 `CC`、`CXX` 和 `AR`。
+Reusable patches, packaging scripts, and native validation evidence for running **rustup 1.29.2** on OpenHarmony (`arm64`, `armv7a`, and `x86_64`). Upstream Rustup commit, OpenHarmony SDK, and pinned QEMU test images are recorded in [manifest.json](manifest.json).
 
-Cargo 会直接调用真实编译器，因此本补丁同时设置 rustup 自带的 `RUSTC_WRAPPER` 和 rustdoc 代理，保留用户配置的编译器/工作区包装器及 rustdoc。编译器详细版本输出附带签名策略标记，使之前的未签名 Cargo 缓存重新构建。实现、安装顺序和适用范围见 [自动签名说明](docs/AUTO-SIGNING.md)。
+## What this repository adds
 
-构建使用宿主 Rust 1.99.1、OpenHarmony SDK 26.0.0.105 和 LLVM 21：
+- **OHOS host detection**: Recognizes `aarch64-unknown-linux-ohos`, `armv7-unknown-linux-ohos`, and `x86_64-unknown-linux-ohos` hosts.
+- **Automatic ELF self-signing**:
+  - Signs installed executables and self-updated `rustup` binaries via `BINARY_SIGN_TOOL` (default `binary-sign-tool`) and rolls back/preserves existing files if signing fails.
+  - Installs toolchain-independent compiler/linker proxies under `$RUSTUP_HOME/ohos-linker-v1/` (linked to `rustup`) so programs, shared libraries, build scripts, proc-macros, tests, doctests, and `cargo install` binaries built through `rustup` are automatically self-signed after linking.
+- **Rustls + OHOS system certificates**: Built with Rustls and static AWS-LC; uses `/etc/security/certificates` as the OHOS certificate directory when `SSL_CERT_FILE` / `SSL_CERT_DIR` are unset, and propagates `SSL_CERT_DIR` to Cargo and other toolchain subprocesses.
+- **Empty `passwd` home directory fallback**: Handles OHOS environments without standard `/etc/passwd` entries.
 
-```sh
-rustup toolchain install 1.99.1 --profile minimal \
-  --target aarch64-unknown-linux-ohos \
-  --target armv7-unknown-linux-ohos \
-  --target x86_64-unknown-linux-ohos --no-self-update
-python3 scripts/manage.py prepare
-python3 scripts/manage.py build --arch all --jobs 6
-python3 scripts/manage.py package --arch all
-```
+| Target | Rustup host triple | OHOS dynamic linker |
+|---|---|---|
+| `arm64` | `aarch64-unknown-linux-ohos` | `/lib/ld-musl-aarch64.so.1` |
+| `armv7a` | `armv7-unknown-linux-ohos` | `/lib/ld-musl-arm.so.1` |
+| `x86_64` | `x86_64-unknown-linux-ohos` | `/lib/ld-musl-x86_64.so.1` |
 
-产物位于 `dist/`。在设备上解压对应架构的包，准备同架构 OpenHarmony `binary-sign-tool`，设置可写的 `HOME`、`CARGO_HOME`、`RUSTUP_HOME` 和 `TMPDIR` 后安装：
+The patch ([patches/rustup-ohos-1.29.2.patch](patches/rustup-ohos-1.29.2.patch)) applies cleanly to the pinned upstream commit (`d8c92c6765f85625b20482e165066bf1e98e7297`). Local build outputs under `dist/` and `.work/` are excluded from Git.
+
+## Quick start on OpenHarmony
+
+Extract the archive matching your device architecture (`rustup-1.29.2-openharmony-<arch>.tar.gz`), provide a native OpenHarmony `binary-sign-tool` binary, and configure writable `HOME`, `CARGO_HOME`, `RUSTUP_HOME`, and `TMPDIR` directories:
 
 ```sh
 export HOME=/data/local/tmp/rust-home
-export CARGO_HOME="$HOME/.cargo" RUSTUP_HOME="$HOME/.rustup" TMPDIR="$HOME/tmp"
+export CARGO_HOME="$HOME/.cargo"
+export RUSTUP_HOME="$HOME/.rustup"
+export TMPDIR="$HOME/tmp"
 export BINARY_SIGN_TOOL=/data/local/tmp/binary-sign-tool
 mkdir -p "$HOME" "$TMPDIR"
+
 sh rustup-1.29.2-openharmony-arm64/install-ohos.sh \
   -y --no-modify-path --default-toolchain none
 export PATH="$CARGO_HOME/bin:$PATH"
 rustup show
 ```
 
-完整的 OHOS 工具链分发由同级 `../rust-patch` 生成。将它的 `rust-dist-1.99.1` 目录放到设备上，运行 `sh /path/rust-dist-1.99.1/configure-mirror.sh`，设置其输出的两个分发环境变量，然后执行 `rustup toolchain install stable --profile complete --no-self-update`、`rustup default stable`。组件安装会校验归档内容；安装和自更新在执行新 ELF 前调用设备签名工具，签名失败会使安装操作失败。
+### Toolchain installation and linking
 
-`patches/rustup-ohos-1.29.2.patch` 可应用到官方固定提交。构建采用 Rustls 与静态 AWS-LC 后端；平台证书来自 OHOS 证书目录，支持显式 `SSL_CERT_FILE` / `SSL_CERT_DIR`。在未显式配置证书时，rustup 也为 Cargo 等工具链子进程设置 OHOS 系统证书目录。测试覆盖原生安装、主机识别、代理文件、自更新签名失败保护、自替换和 HTTPS 信任校验。设备运行证据位于 `docs/test-results/`；完整复现步骤见 `../rust-patch/docs/TESTING.md`。
+- **Official or unaugmented Rust toolchains**: Toolchains installed through `rustup` do not need to bundle `ohos-linker`, `cc`, or a private SDK. Note that `rustup target add` installs target standard libraries only—the real OHOS linker and sysroot still come from the OpenHarmony SDK.
+- **Selecting the real linker**: Rustup preserves Cargo's `[target.<triple>].linker` and rustc's `-C linker=...`. You can also set `RUSTUP_OHOS_LINKER=/path/to/ohos-clang-wrapper`; if unset, rustup falls back to `cc` in `PATH`. Proxies preserve the original linker filename and arguments (supporting both Clang/`cc` and direct `rust-lld`), and crates with C/C++ sources still require `CC`, `CXX`, and `AR`.
+- **Cargo integration**: Cargo can invoke `rustc` and `rustdoc` directly, so this port sets rustup-managed `RUSTC_WRAPPER` and `RUSTDOC` entry points while preserving user-configured wrappers and rustdoc choices. Detailed version output (`rustc -Vv`) includes a signing-policy marker (`rustup-ohos-signing: ...`) so previously cached unsigned Cargo artifacts are rebuilt. See [Auto-Signing Details](docs/AUTO-SIGNING.md) for the full design, ordering guarantees, and boundaries.
+- **Offline OHOS toolchain mirror (`rust-patch`)**: Complete native OHOS toolchains and an offline mirror (`rust-dist-1.99.1`) are produced by the companion `rust-patch` repository. Copy `rust-dist-1.99.1` onto the device, run `sh /path/to/rust-dist-1.99.1/configure-mirror.sh`, export the two printed `RUSTUP_DIST_SERVER` / `RUSTUP_UPDATE_ROOT` variables, and install `stable`:
+
+  ```sh
+  rustup toolchain install stable --profile complete --no-self-update
+  rustup default stable
+  ```
+
+  Component installations verify archive checksums and self-sign extracted ELF binaries before executing them; any signing failure aborts and rolls back the installation or self-update.
+
+## Build, documentation, and provenance
+
+- **Build & verification**: See [Build Guide](docs/BUILD.md) for building `rustup` from source, packaging `dist/`, refreshing the patch, and running QEMU tests.
+- **Auto-signing design**: See [Auto-Signing Details](docs/AUTO-SIGNING.md).
+- **Validation report**: See [Validation Report](docs/VALIDATION.md) and [docs/test-results/](docs/test-results/verification.json) for native device evidence across `arm64`, `armv7a`, and `x86_64` (full multi-suite test orchestration is documented in the companion `rust-patch` repository under `docs/TESTING.md`).
+- **Contributing & notices**: See [Contributing](CONTRIBUTING.md) and [Third-Party Notices](THIRD-PARTY-NOTICES.md).

@@ -1,30 +1,35 @@
-Rust 1.99.1 / Rustup 1.29.2 的 OpenHarmony 三架构适配已完成原生 QEMU 验证。最新稳定版本在 2026-10-24 再次通过官方发布清单核对，记录于 `latest-releases.json`。SDK 为 26.0.0.105 / API 26。
+# Validation Report
 
-| 架构 | Rust / Cargo 原生运行 | 生成及最终安装文件的自签名 | Rustup 完整互操作 |
+English | [简体中文](VALIDATION.zh-CN.md)
+
+The OpenHarmony three-architecture port of **Rust 1.99.1 / Rustup 1.29.2** has completed native QEMU validation. The latest stable upstream releases were re-checked on 2026-10-24 against the official release manifests and recorded in [latest-releases.json](latest-releases.json). Validation uses OpenHarmony SDK `26.0.0.105` / API 26.
+
+## Validation matrix
+
+| Architecture | Native Rust / Cargo | Generated & installed ELF self-signing | Full Rustup interoperability |
 | --- | --- | --- | --- |
-| arm64 | [通过](../../rust-patch/docs/test-results/arm64-native.json) | [通过](../../rust-patch/docs/test-results/arm64-signing.json) | [通过](../../rustup-patch/docs/test-results/arm64-toolchain.json) |
-| armv7a | [通过](../../rust-patch/docs/test-results/armv7a-native.json) | [通过](../../rust-patch/docs/test-results/armv7a-signing.json) | [通过](../../rustup-patch/docs/test-results/armv7a-toolchain.json) |
-| x86_64 | [通过](../../rust-patch/docs/test-results/x86_64-native.json) | [通过](../../rust-patch/docs/test-results/x86_64-signing.json) | [通过](../../rustup-patch/docs/test-results/x86_64-toolchain.json) |
+| `arm64` | Passed (in `rust-patch`: `docs/test-results/arm64-native.json`) | Passed (in `rust-patch`: `docs/test-results/arm64-signing.json`) | [Passed](test-results/arm64-toolchain.json) |
+| `armv7a` | Passed (in `rust-patch`: `docs/test-results/armv7a-native.json`) | Passed (in `rust-patch`: `docs/test-results/armv7a-signing.json`) | [Passed](test-results/armv7a-toolchain.json) |
+| `x86_64` | Passed (in `rust-patch`: `docs/test-results/x86_64-native.json`) | Passed (in `rust-patch`: `docs/test-results/x86_64-signing.json`) | [Passed](test-results/x86_64-toolchain.json) |
 
-独立签名代理的验证使用安装后不含 `bin/cc`、`bin/ohos-linker` 或 `lib/ohos-sdk` 的组件：
+Toolchain-independent signing proxies were validated using installed components that contain no `bin/cc`, `bin/ohos-linker`, or `lib/ohos-sdk`:
 
-| 来源 | ARM64 | ARMv7 | x86_64 |
+| Source | `arm64` | `armv7a` | `x86_64` |
 | --- | --- | --- | --- |
-| 未扩充的上游源码构建组件 | [通过](../../rustup-patch/docs/test-results/arm64-stock-plain.json) | [通过](../../rustup-patch/docs/test-results/armv7a-stock-plain.json) | [通过](../../rustup-patch/docs/test-results/x86_64-stock-plain.json) |
-| 官方 HTTPS 直接安装 | [通过](../../rustup-patch/docs/test-results/arm64-stock-official.json) | ARM64 主机安装该标准库并检查交叉输出签名 | ARM64 主机安装该标准库并检查交叉输出签名 |
+| Unaugmented upstream-source components | [Passed](test-results/arm64-stock-plain.json) | [Passed](test-results/armv7a-stock-plain.json) | [Passed](test-results/x86_64-stock-plain.json) |
+| Official HTTPS direct install | [Passed](test-results/arm64-stock-official.json) | Target stdlib installed on ARM64 host and cross-compiled outputs verified signed | Target stdlib installed on ARM64 host and cross-compiled outputs verified signed |
 
-外置测试 SDK 故意不签名链接输出，原始编译器和旧 Cargo 缓存作为未签名对照。测试验证 rustup 自带代理对真实 linker、响应文件、绝对 RUSTC、Cargo 配置/环境/CLI/工作区包装器、Clippy 及最终安装文件的签名；旧未签名缓存会重新构建。三架构还收集 doctest 临时 ELF 检查实际自签名，并覆盖未安装 Cargo 代理的独立 HOME。具体边界见 [自动签名说明](../../rustup-patch/docs/AUTO-SIGNING.md)。
+## What was tested
 
-官方 ARM64 Cargo 需要比固定测试镜像更新的 OpenSSL，测试外置构建了 3.6.3；此次官方 minimal 包没有 rustdoc，doctest 由三架构未扩充源码组件覆盖。测试 SDK/OpenSSL 不包含在 rustup 发布包中，其构建和输入校验记录在 `../../rustup-patch/docs/test-fixtures.tar.gz`。
+- **Independent proxy & Cargo integration**: The external test SDK intentionally leaves linked outputs unsigned, while direct compiler calls and older Cargo caches serve as unsigned controls. Tests verify that rustup-managed proxies sign real linkers, response files, absolute `RUSTC`, Cargo config/env/CLI/workspace wrappers, Clippy, and final `cargo install` binaries; pre-policy unsigned caches are rebuilt. All three architectures collect temporary doctest ELFs to verify real self-signing, and cover isolated `HOME` directories without Cargo proxies. See [Auto-Signing Details](AUTO-SIGNING.md) for boundaries.
+- **External test OpenSSL & `rustdoc` coverage**: Official ARM64 Cargo requires a newer OpenSSL than the pinned test image, so an external OpenSSL 3.6.3 library was built for testing. Because the official `minimal` distribution lacked `rustdoc`, doctest signing is covered across all three architectures via the unaugmented source-built components. Neither the test SDK nor test OpenSSL is packaged into `rustup` distributions; their builds and input hashes are archived in [test-fixtures.tar.gz](test-fixtures.tar.gz).
+- **Native Rust & Cargo features**: Nine runtime/ABI checks per architecture, post-2038 file timestamps, threads, processes, networking, dynamic stdlib, coverage, Cargo build scripts, proc-macros, unit tests, doctests, Clippy, `rustfmt`, HTML docs, and `rust-analyzer` parsing. Cargo `crates.io` HTTPS queries passed certificate validation.
+- **Self-signing enforcement**: Checks directly parse ELF `.codesign` sections and self-sign flags across `rustc` binaries, shared libraries, Cargo build scripts, proc-macros, test executables, and both debug and symbol-stripped release `cargo install` outputs. Generated and installed binaries are executed directly. Missing or failing signers leave no unsigned outputs, and failed forced installs preserve existing installed binaries. Rustup wraps the real selected SDK linker, and an existing `cc` in `PATH` also passes through the signing proxy.
+- **Rustup lifecycle, self-update & TLS**: Covers real distribution installs, default/versioned/custom toolchains, directory overrides, all three OHOS std targets, component add/remove with signing-failure rollback, updates, and isolated self-uninstall. Official HTTPS update checks, signing-failure preservation, and real self-replacement (`1.29.2+ohos-fixture` manifest carrying the compiled `rustup 1.29.2` binary) ran across all three architectures. TLS tests confirm rejection of a non-CA leaf signed by an unknown root and acceptance after trusting the explicit root; Cargo likewise verifies both default system CAs and explicit CA configuration.
+- **Full `rust-analyzer` & `file://` mirror (ARM64)**: Covers full `rust-analyzer` workspace analysis including stdlib source and proc-macros, as well as `file://` mirror installation of default `stable`, native compile/run, and self-uninstall. Distribution files, manifests, archive layout, and tool identities are verified by `mirror-verification.json` in `rust-patch`.
 
-Rust 测试包括每架构 9 项运行库/ABI 检查、2038 年后的文件时间、线程、进程、网络、动态标准库、覆盖率、Cargo build script、过程宏、单元测试、doctest、Clippy、rustfmt、HTML 文档和 rust-analyzer 解析。Cargo 的 crates.io HTTPS 查询完成了证书验证。
+## Test environment and provenance
 
-签名专项检查直接解析 ELF 的 `.codesign` 段及 self-sign 标记，覆盖 rustc 程序、共享库、Cargo 构建脚本、过程宏、测试程序、debug 和去符号 release 两种 `cargo install` 的最终文件。生成和安装的程序均实际执行。签名工具失败或缺失不会留下未签名输出，失败的强制安装保留原有程序。rustup 会包装真实选中的 SDK linker；用户 PATH 中已有的 `cc` 也经过签名代理。
+Tests ran on SHA-256-pinned full OpenHarmony QEMU systems using HVF on `arm64` and TCG on `armv7a` / `x86_64`. The latter two architectures used a private POSIX profile stopping graphical services (recorded in companion `rust-patch` under `docs/test-results/qemu-profiles/`), keeping kernel and system libraries identical to the pinned image. External network requests under the headless profile used a host CONNECT tunnel with TLS verified inside the guest binary. End-to-end orchestration steps are documented in companion `rust-patch` (`docs/TESTING.md`).
 
-Rustup 覆盖真实分发的安装、默认/版本化/自定义工具链、目录覆盖、三架构标准库、组件增删与签名失败回滚、更新和独立 HOME 中的自卸载。另有三架构的官方 HTTPS 更新检查、签名失败保护和真实自替换测试。自替换清单使用 `1.29.2+ohos-fixture` 标记，载荷为本次编译的真实 rustup 1.29.2。TLS 测试先拒绝未知根签发的非 CA 叶证书，再验证显式信任根后成功；Cargo 同样验证了默认系统证书和显式证书配置。
-
-ARM64 还完成了包含标准库源码和过程宏的 rust-analyzer 项目分析，以及通过 `file://` 分发进行默认 stable 安装、原生编译执行和卸载。完整分发的文件、manifest、安装包结构及工具身份通过 `mirror-verification.json` 验证。
-
-运行环境为固定 SHA-256 的完整 OHOS QEMU 系统，ARM64 使用 HVF，ARMv7 / x86_64 使用 TCG。后两架构使用停止图形服务的私有 POSIX 配置，变更记录在 `../../rust-patch/docs/test-results/qemu-profiles/`，内核及系统库保持镜像版本。无图形配置的外网请求通过 CONNECT 隧道传输，TLS 在目标程序内验证。复现步骤见 `../../rust-patch/docs/TESTING.md`。
-
-源码提交、补丁、SDK、最终归档、原生 ELF、签名样本和日志都有 SHA-256 关联记录。Rust 上游源码保持固定提交且无修改，Rustup 补丁通过干净检出的应用检查；构建日志归档在 `build-logs.tar.gz`。产物初始部署需要按 README 配置设备签名工具；之后默认安装与原生链接流程自动自签名。包含 C/C++ 源码的 crate 需要配置对应 OHOS C/C++ 编译器；通过配套 rustup 选择的自定义 linker 会被签名代理包装。直接使用独立 Rust 包时，替换其默认 linker 仍需保留签名步骤。
+Source commits, patches, SDK metadata, final archives, native ELFs, signed samples, and logs are cross-linked by SHA-256 in [test-results/verification.json](test-results/verification.json) and [test-results/patch-application.json](test-results/patch-application.json). Upstream Rust source remains unmodified at its pinned commit, the Rustup patch passes clean-checkout replay checks, build logs are archived in [build-logs.tar.gz](build-logs.tar.gz), and structured device results reside in `docs/test-results/`. Initial deployment requires configuring the device signing tool per the [README](../README.md); subsequent default installs and native links self-sign automatically. Crates containing C/C++ code still require configuring matching OHOS C/C++ compilers, and custom linkers selected through the patched `rustup` are wrapped by the signing proxy. When using a standalone Rust package directly without `rustup`, replacing its default linker still requires preserving the signing step.
